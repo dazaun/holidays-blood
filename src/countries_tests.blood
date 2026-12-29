@@ -1,0 +1,304 @@
+/// Known dates for each country, with the reason why the date is interesting: moved holidays,
+/// holidays that happened once, and the first or last year of a holiday. `compare.py` checks all
+/// other dates against the original.
+namespace holidays.tests
+
+test "Easter in both churches" {
+    assert holidays.western_easter(2026) == day("2026-04-05")?
+    // The earliest and the latest possible dates.
+    assert holidays.western_easter(1818) == day("1818-03-22")?
+    assert holidays.western_easter(2038) == day("2038-04-25")?
+    // The two exceptions of the Gregorian tables.
+    assert holidays.western_easter(1954) == day("1954-04-18")?
+    assert holidays.western_easter(1981) == day("1981-04-19")?
+    assert holidays.orthodox_easter(2024) == day("2024-05-05")?
+    assert holidays.orthodox_easter(2026) == day("2026-04-12")?
+    // In 2025 both fell on the same day.
+    assert holidays.orthodox_easter(2025) == holidays.western_easter(2025)
+    // From March 2100 the Julian calendar is 14 days behind.
+    assert holidays.orthodox_easter(2100) == day("2100-05-02")?
+}
+
+test "the first weekday from a date and the last one until it include the date" {
+    let monday = day("2026-06-01")?
+    assert holidays.weekday_from(.Mon, monday) == monday
+    assert holidays.weekday_until(.Mon, monday) == monday
+    assert holidays.weekday_from(.Sun, monday) == day("2026-06-07")?
+    assert holidays.weekday_until(.Tue, monday) == day("2026-05-26")?
+}
+
+test "AT: Epiphany was no holiday from 1946 to 1949" {
+    assert names("AT", "", "1945-01-06")? == "Heilige Drei Könige"
+    assert names("AT", "", "1946-01-06")? == ""
+    assert names("AT", "", "1949-01-06")? == ""
+    assert names("AT", "", "1950-01-06")? == "Heilige Drei Könige"
+}
+
+test "AU: the states move Christmas Day, and Melbourne has its cup" {
+    // December 25, 2021 was a Saturday, so Monday and Tuesday were off too.
+    assert names("AU", "NSW", "2021-12-27")? == "Christmas Day (observed)"
+    assert names("AU", "NSW", "2021-12-28")? == "Boxing Day (observed)"
+    assert names("AU", "VIC", "2026-11-03")? == "Melbourne Cup Day"
+    assert names("AU", "", "2022-09-22")? == "National Day of Mourning for Queen Elizabeth II"
+    // The show in Brisbane was cancelled in 2020; the city got a Friday off.
+    assert names("AU", "Brisbane", "2020-08-14")? == "The Royal Queensland Show"
+}
+
+test "BE: the national day does not move from a weekend" {
+    assert names("BE", "", "2024-07-21")? == "Nationale feestdag"
+    assert names("BE", "", "2024-07-22")? == ""
+}
+
+test "BG: the day off for a holiday on a weekend began in 2017" {
+    // March 3 was a Saturday in 2012 and a Sunday in 2019.
+    assert names("BG", "", "2012-03-05", language: .English)? == ""
+    assert names("BG", "", "2019-03-04", language: .English)? == "Liberation Day (observed)"
+    // Easter follows the Orthodox church.
+    assert names("BG", "", "2026-04-12", language: .English)? == "Easter"
+}
+
+test "CA: truth and reconciliation, and Canada Day under its old name" {
+    assert names("CA", "BC", "2022-09-30")? == ""
+    assert names("CA", "BC", "2023-09-30")? == "National Day for Truth and Reconciliation"
+    assert names("CA", "", "1982-07-01")? == "Dominion Day"
+    assert names("CA", "", "1983-07-01")? == "Canada Day"
+    // The original writes the names of the country's default language, Canadian English.
+    assert names("CA", "", "2026-09-07")? == "Labour Day"
+    assert names("CA", "", "2026-09-07", language: .English)? == "Labor Day"
+}
+
+test "CH: Glarus moves its victory day out of Holy Week" {
+    // April 2, 2026 is the first Thursday of April and the Thursday before Easter.
+    assert names("CH", "GL", "2026-04-02")? == ""
+    assert names("CH", "GL", "2026-04-09")? == "Näfelser Fahrt"
+    // Neuchâtel has January 2 only on a Monday.
+    assert names("CH", "NE", "2023-01-02")? == "Berchtoldstag"
+    assert names("CH", "NE", "2026-01-02")? == ""
+}
+
+test "CY: Independence Day is a holiday since 1979" {
+    assert names("CY", "", "1978-10-01", language: .English)? == ""
+    assert names("CY", "", "1979-10-01", language: .English)? == "Cyprus Independence Day"
+}
+
+test "CZ: Good Friday is a holiday since 2016" {
+    assert names("CZ", "", "2015-04-03")? == ""
+    assert names("CZ", "", "2016-03-25")? == "Velký pátek"
+}
+
+test "DE: the Reformation was celebrated everywhere in 2017" {
+    assert names("DE", "", "2016-10-31")? == ""
+    assert names("DE", "", "2017-10-31")? == "Reformationstag"
+    assert names("DE", "", "2018-10-31")? == ""
+    // Hamburg kept it, Berlin chose Women's Day.
+    assert names("DE", "HH", "2018-10-31")? == "Reformationstag"
+    assert names("DE", "BE", "2018-03-08")? == ""
+    assert names("DE", "BE", "2019-03-08")? == "Frauentag"
+    // Repentance Day paid for the care insurance in 1995; only Saxony kept it.
+    assert names("DE", "", "1994-11-16")? == "Buß- und Bettag"
+    assert names("DE", "", "1995-11-22")? == ""
+    assert names("DE", "SN", "1995-11-22")? == "Buß- und Bettag"
+}
+
+test "DK: the Great Prayer Day was abolished after 2023" {
+    assert names("DK", "", "2023-05-05")? == "Store bededag"
+    assert names("DK", "", "2024-04-26")? == ""
+}
+
+test "EE: Christmas Eve is a holiday since 2005" {
+    assert names("EE", "", "2004-12-24")? == ""
+    assert names("EE", "", "2005-12-24")? == "jõululaupäev"
+}
+
+test "ES: the regions move a national day from Sunday to Monday, or lose it" {
+    // November 1, 2026 is a Sunday.
+    assert names("ES", "", "2026-11-01")? == ""
+    assert names("ES", "AN", "2026-11-01")? == ""
+    assert names("ES", "AN", "2026-11-02")? == "Lunes siguiente a Todos los Santos"
+    assert names("ES", "", "2026-11-01", observed: false)? == "Todos los Santos"
+    // Ceuta celebrates the end of Ramadan; later dates are estimates.
+    assert names("ES", "CE", "2026-03-20")? == "Fiesta de Culminación del Ramadán-Eidul Fitr"
+}
+
+test "FI: Midsummer Day is a Saturday since 1955" {
+    assert names("FI", "", "1954-06-24")? == "Juhannuspäivä"
+    assert names("FI", "", "2026-06-20")? == "Juhannuspäivä"
+    // Epiphany and Ascension Day were on Saturdays from 1973 to 1990.
+    assert names("FI", "", "1990-05-19")? == "Helatorstai"
+    assert names("FI", "", "1991-05-09")? == "Helatorstai"
+}
+
+test "FR: Pentecost Monday was worked from 2005 to 2007" {
+    assert names("FR", "", "2004-05-31")? == "Lundi de Pentecôte"
+    assert names("FR", "", "2005-05-16")? == ""
+    assert names("FR", "", "2008-05-12")? == "Lundi de Pentecôte"
+    // Alsace keeps the days of its German time.
+    assert names("FR", "", "2026-12-26")? == ""
+    assert names("FR", "Alsace", "2026-12-26")? == "Saint-Étienne"
+}
+
+test "GB: bank holidays that moved for a jubilee, and days that happened once" {
+    assert names("GB", "ENG", "2022-05-30")? == ""
+    assert names("GB", "ENG", "2022-06-02")? == "Spring Bank Holiday"
+    assert names("GB", "ENG", "2022-06-03")? == "Platinum Jubilee of Elizabeth II"
+    assert names("GB", "ENG", "2023-05-08")? == "Coronation of Charles III"
+    // May Day moved to the 75th anniversary of the end of the war in Europe.
+    assert names("GB", "ENG", "2020-05-04")? == ""
+    assert names("GB", "ENG", "2020-05-08")? == "May Day"
+    // Scotland has its summer holiday in the first week of August, not in the last one.
+    assert names("GB", "SCT", "2026-08-03")? == "Summer Bank Holiday"
+    assert names("GB", "ENG", "2026-08-31")? == "Late Summer Bank Holiday"
+    // Christmas Day 2022 was a Sunday, and Monday was Boxing Day already.
+    assert names("GB", "ENG", "2022-12-27")? == "Christmas Day (observed)"
+}
+
+test "GR: Labor Day left Holy Week in 2024" {
+    assert names("GR", "", "2024-05-01", language: .English)? == ""
+    assert names("GR", "", "2024-05-07", language: .English)? == "Labor Day"
+    assert names("GR", "", "2026-04-13", language: .English)? == "Easter Monday"
+}
+
+test "HR: Statehood Day moved back to May in 2020" {
+    assert names("HR", "", "2019-06-25")? == "Dan državnosti"
+    assert names("HR", "", "2020-06-25")? == ""
+    assert names("HR", "", "2020-05-30")? == "Dan državnosti"
+}
+
+test "HU: a day off exchanged for a Saturday carries the date of the Saturday" {
+    assert names("HU", "", "2025-05-02")? == "Pihenőnap (2025. 05. 17.-től helyettesítve)"
+    assert names("HU", "", "2025-05-02", language: .English)? == "Day off (substituted from 05/17/2025)"
+    assert names("HU", "", "2016-03-25")? == ""
+    assert names("HU", "", "2017-04-14")? == "Nagypéntek"
+}
+
+test "IE: Saint Brigid's Day is a holiday since 2023" {
+    assert names("IE", "", "2022-02-07")? == ""
+    assert names("IE", "", "2023-02-06")? == "Saint Brigid's Day"
+    // February 1 itself when it is a Friday.
+    assert names("IE", "", "2030-02-01")? == "Saint Brigid's Day"
+    assert names("IE", "", "2030-02-04")? == ""
+    assert names("IE", "", "2022-03-18")? == "Day of Remembrance and Recognition"
+}
+
+test "IS: the first day of summer is a Thursday in April" {
+    assert names("IS", "", "2026-04-23")? == "Sumardagurinn fyrsti"
+}
+
+test "IT: Saint Francis is a holiday since 2026" {
+    assert names("IT", "", "2025-10-04")? == ""
+    assert names("IT", "", "2026-10-04")? == "Festa nazionale di San Francesco d'Assisi, patrono d'Italia"
+    assert names("IT", "", "2011-03-17")? == "Anniversario dell'Unità d'Italia"
+    // The patron saint of the city.
+    assert names("IT", "MI", "2026-12-07")? == "Sant'Ambrogio"
+    // The republic was celebrated on a Sunday from 1977 to 2000.
+    assert names("IT", "", "2000-06-02")? == ""
+    assert names("IT", "", "2001-06-02")? == "Festa della Repubblica"
+}
+
+test "LI: the national day is on the feast of the Assumption" {
+    assert names("LI", "", "2026-08-15")? == "Staatsfeiertag"
+}
+
+test "LT: All Souls' Day is a holiday since 2020" {
+    assert names("LT", "", "2019-11-02")? == ""
+    assert names("LT", "", "2020-11-02")? == "Mirusiųjų atminimo (Vėlinių) diena"
+}
+
+test "LU: Europe Day is a holiday since 2019" {
+    assert names("LU", "", "2018-05-09")? == ""
+    assert names("LU", "", "2019-05-09")? == "Europadag"
+    // In 2024 it was also Ascension Day.
+    assert names("LU", "", "2024-05-09")? == "Christi Himmelfaart; Europadag"
+}
+
+test "LV: a holiday for the bronze medal in ice hockey" {
+    assert names("LV", "", "2023-05-29", language: .English)? == "Day of the Latvian Ice Hockey Team's Bronze Medal Win at the 2023 IIHF World Championship"
+    assert names("LV", "", "2024-05-29")? == ""
+}
+
+test "MT: Freedom Day was left out in 1987 and 1988" {
+    assert names("MT", "", "1986-03-31")? == "Jum il-Ħelsien"
+    assert names("MT", "", "1987-03-31")? == ""
+    assert names("MT", "", "1989-03-31")? == "Jum il-Ħelsien"
+}
+
+test "NL: the monarch's birthday is not celebrated on a Sunday" {
+    // April 27 was a Sunday in 2014 and in 2025, so the day before was the holiday.
+    assert names("NL", "", "2014-04-26")? == "Koningsdag"
+    assert names("NL", "", "2025-04-26")? == "Koningsdag"
+    assert names("NL", "", "2025-04-27")? == ""
+    assert names("NL", "", "2013-04-30")? == "Koninginnedag"
+    // Liberation Day is a day off every five years.
+    assert names("NL", "", "2025-05-05")? == "Bevrijdingsdag"
+    assert names("NL", "", "2026-05-05")? == ""
+}
+
+test "NO: Labor Day and Constitution Day are holidays since 1947" {
+    assert names("NO", "", "1946-05-17")? == ""
+    assert names("NO", "", "1947-05-17")? == "Grunnlovsdag"
+}
+
+test "NZ: Matariki, and Waitangi Day on a Monday since 2014" {
+    assert names("NZ", "", "2026-07-10")? == "Matariki"
+    // February 6 was a Sunday in 2011 and a Saturday in 2021.
+    assert names("NZ", "", "2011-02-07")? == ""
+    assert names("NZ", "", "2021-02-08")? == "Waitangi Day (observed)"
+    assert names("NZ", "", "2022-09-26")? == "Queen Elizabeth II Memorial Day"
+}
+
+test "PL: Christmas Eve is a holiday since 2025" {
+    assert names("PL", "", "2024-12-24")? == ""
+    assert names("PL", "", "2025-12-24")? == "Wigilia Bożego Narodzenia"
+    // A second day off for the centenary of the independence.
+    assert names("PL", "", "2018-11-12")? == "Narodowe Święto Niepodległości - 100-lecie"
+}
+
+test "PT: four holidays were suspended from 2013 to 2015" {
+    assert names("PT", "", "2012-12-01")? == "Restauração da Independência"
+    assert names("PT", "", "2013-12-01")? == ""
+    assert names("PT", "", "2015-10-05")? == ""
+    assert names("PT", "", "2016-10-05")? == "Implantação da República"
+    assert names("PT", "11", "2026-06-13")? == "Dia de Santo António"
+}
+
+test "RO: Good Friday is a holiday since 2018" {
+    assert names("RO", "", "2017-04-14")? == ""
+    assert names("RO", "", "2018-04-06")? == "Vinerea Mare"
+}
+
+test "SE: the National Day replaced Pentecost Monday in 2005" {
+    assert names("SE", "", "2004-05-31")? == "Annandag pingst"
+    assert names("SE", "", "2004-06-06")? == ""
+    assert names("SE", "", "2005-05-16")? == ""
+    assert names("SE", "", "2005-06-06")? == "Nationaldagen"
+}
+
+test "SI: January 2 was no holiday from 2013 to 2016" {
+    assert names("SI", "", "2012-01-02")? == "novo leto"
+    assert names("SI", "", "2013-01-02")? == ""
+    assert names("SI", "", "2017-01-02")? == "novo leto"
+    // After the floods of August 2023.
+    assert names("SI", "", "2023-08-14")? == "dan solidarnosti"
+}
+
+test "SK: Constitution Day is worked since 2024" {
+    assert names("SK", "", "2023-09-01")? == "Deň Ústavy Slovenskej republiky"
+    assert names("SK", "", "2024-09-01")? == ""
+    assert names("SK", "", "2024-11-17")? == "Deň boja za slobodu a demokraciu"
+    assert names("SK", "", "2025-11-17")? == ""
+}
+
+test "US: Juneteenth, Thanksgiving, and a New Year that starts in the old year" {
+    assert names("US", "", "2020-06-19")? == ""
+    assert names("US", "", "2021-06-19")? == "Juneteenth National Independence Day"
+    assert names("US", "", "2021-06-18")? == "Juneteenth National Independence Day (observed)"
+    // Roosevelt moved Thanksgiving to the third Thursday in 1940; since 1942 it is the fourth.
+    assert names("US", "", "1940-11-21")? == "Thanksgiving Day"
+    assert names("US", "", "2026-11-26")? == "Thanksgiving Day"
+    // January 1, 2022 was a Saturday: the day off was in 2021.
+    assert names("US", "", "2021-12-31")? == "New Year's Day (observed)"
+    // The states have their own names and days.
+    assert names("US", "TX", "2026-03-02")? == "Texas Independence Day"
+    assert names("US", "DC", "2025-01-20")? == "Inauguration Day; Martin Luther King Jr. Day"
+    assert names("US", "MD", "2021-01-20")? == "Inauguration Day"
+}

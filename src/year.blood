@@ -28,8 +28,7 @@ pub struct Year {
     priv language: Language = .Local
     priv observed_since: i32 = 0
     priv observed_label: str = "%s"
-    priv swap_label: str = "%s"
-    priv swap_format: str = "%Y-%m-%d"
+    priv swap_name: SwapName = .{ label: "%s", date_format: "%Y-%m-%d" }
     priv days: Vec<Holiday> = []
     priv worked_weekends: Vec<std.time.Date> = []
 }
@@ -106,18 +105,24 @@ pub fn Year.weekday_until(mut y: Year, weekday: std.time.Weekday, month: std.tim
 
 // --- Days off exchanged for a working weekend ---
 
-/// The name of a swapped day off. `%s` becomes the date of the day that is worked instead, written
-/// in the format given for the language (`%d`, `%m` and `%Y`).
-pub fn Year.name_swaps(mut y: Year, label: str, english: str, format: str, english_format: str) {
-    y.swap_label = y.local(label, english)
-    y.swap_format = y.local(format, english_format)
+/// The name of a swapped day off in one language.
+pub struct SwapName {
+    /// `%s` becomes the date of the day that is worked instead.
+    pub label: str
+    /// How that date is written, with `%d`, `%m` and `%Y`.
+    pub date_format: str
+}
+
+/// Names the days off that [[Year.swap]] adds.
+pub fn Year.name_swaps(mut y: Year, local: SwapName, english: SwapName) {
+    y.swap_name = if y.language == .Local { local.clone() } else { english.clone() }
 }
 
 /// In `year`, `month`-`day` is a day off and `worked_month`-`worked_day` is worked for it.
 pub fn Year.swap(mut y: Year, year: i32, month: std.time.Month, day: std.time.Day, worked_month: std.time.Month, worked_day: std.time.Day) {
     if y.year != year { return }
     let worked = y.date(worked_month, worked_day)
-    y.add(y.date(month, day), y.swap_name(worked))
+    y.add(y.date(month, day), y.swap_text(worked))
     if !y.has(worked) {
         y.worked_weekends.push(worked)
     } else if !is_weekend(worked) {
@@ -126,16 +131,10 @@ pub fn Year.swap(mut y: Year, year: i32, month: std.time.Month, day: std.time.Da
     }
 }
 
-/// [[Year.swap]] when the worked day lies in another year than the day off.
-pub fn Year.swap_across(mut y: Year, year: i32, month: std.time.Month, day: std.time.Day, worked_year: i32, worked_month: std.time.Month, worked_day: std.time.Day) {
-    let worked = std.time.Date { year: worked_year, month: worked_month, day: worked_day }
-    if y.year == year { y.add(y.date(month, day), y.swap_name(worked)) }
-    if y.year == worked_year { y.worked_weekends.push(worked) }
-}
-
-priv fn Year.swap_name(y: Year, worked: std.time.Date) -> str {
+priv fn Year.swap_text(y: Year, worked: std.time.Date) -> str {
     let midnight = std.time.TimeOfDay { hour: 0, minute: 0, second: 0, nano: 0 }
-    y.swap_label.replace("%s", std.time.format_civil(std.time.DateTime { date: worked, time: midnight }, y.swap_format))
+    let date = std.time.format_civil(std.time.DateTime { date: worked, time: midnight }, y.swap_name.date_format)
+    y.swap_name.label.replace("%s", date)
 }
 
 // --- The days themselves ---

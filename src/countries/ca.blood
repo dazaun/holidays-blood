@@ -5,7 +5,6 @@ pub fn country() -> holidays.Country {
     holidays.Country {
         code: "CA"
         name: "Canada"
-        // %s (observed).
         first_year: 1867
         subdivisions: [
             .{ code: "AB", aliases: ["Alberta"] },
@@ -42,6 +41,9 @@ priv fn rules(mut y: holidays.Year) {
     subdivision_rules(mut y)
 }
 
+/// The provinces move Canada Day by rules of their own; the others do not move it.
+priv fn observe_july_1(mut y: holidays.Year, rule: holidays.Rule) { y.observe_day(.Some(y.date(7, 1)), rule) }
+
 /// Shared a day with the armistice in the 1920s. The election of 1935 moved it once.
 priv fn thanksgiving_day(mut y: holidays.Year) {
     if y.year >= 1931 {
@@ -72,9 +74,7 @@ priv fn subdivision_rules(mut y: holidays.Year) {
                 y.nth(3, .Mon, 2, "Family Day")
             }
             victoria_day(mut y)
-            if y.year >= 1879 {
-                y.observe_day(.Some(y.date(7, 1)), .SunToNextMon)
-            }
+            observe_july_1(mut y, .SunToNextMon)
             thanksgiving_day(mut y)
             if y.year >= 1931 {
                 y.on(11, 11, "Remembrance Day")
@@ -90,9 +90,7 @@ priv fn subdivision_rules(mut y: holidays.Year) {
                 }
             }
             victoria_day(mut y)
-            if y.year >= 1879 {
-                y.observe_day(.Some(y.date(7, 1)), .SunToNextMon)
-            }
+            observe_july_1(mut y, .SunToNextMon)
             // https://en.wikipedia.org/wiki/Civic_Holiday#British_Columbia
             if y.year >= 1974 {
                 y.nth(1, .Mon, 8, "British Columbia Day")
@@ -135,9 +133,7 @@ priv fn subdivision_rules(mut y: holidays.Year) {
             if y.year >= 1917 {
                 y.on(7, 1, "Memorial Day")
             }
-            if y.year >= 1879 {
-                y.observe_day(.Some(y.date(7, 1)), .SatSunToNextMon)
-            }
+            observe_july_1(mut y, .SatSunToNextMon)
             if y.year >= 1931 {
                 y.on(11, 11, "Remembrance Day")
                 y.observe(.SatSunToNextMon)
@@ -205,9 +201,7 @@ priv fn subdivision_rules(mut y: holidays.Year) {
                     y.nth(2, .Mon, 2, "Islander Day")
                 }
             }
-            if y.year >= 1879 {
-                y.observe_day(.Some(y.date(7, 1)), .SatSunToNextMon)
-            }
+            observe_july_1(mut y, .SatSunToNextMon)
             if y.year >= 2022 {
                 y.on(9, 30, "National Day for Truth and Reconciliation")
             }
@@ -225,9 +219,7 @@ priv fn subdivision_rules(mut y: holidays.Year) {
                 y.on(6, 24, "Saint Jean Baptiste Day", "Saint John the Baptist Day")
                 y.observe(.SunToNextMon)
             }
-            if y.year >= 1879 {
-                y.observe_day(.Some(y.date(7, 1)), .SunToNextMon)
-            }
+            observe_july_1(mut y, .SunToNextMon)
             thanksgiving_day(mut y)
         }
         "SK" => {
@@ -235,9 +227,7 @@ priv fn subdivision_rules(mut y: holidays.Year) {
                 y.nth(3, .Mon, 2, "Family Day")
             }
             victoria_day(mut y)
-            if y.year >= 1879 {
-                y.observe_day(.Some(y.date(7, 1)), .SatSunToNextMon)
-            }
+            observe_july_1(mut y, .SatSunToNextMon)
             // https://en.wikipedia.org/wiki/Civic_Holiday#Saskatchewan
             if y.year >= 1900 {
                 y.nth(1, .Mon, 8, "Saskatchewan Day")
@@ -253,9 +243,7 @@ priv fn subdivision_rules(mut y: holidays.Year) {
             if y.year >= 2017 {
                 y.on(6, 21, "National Aboriginal Day")
             }
-            if y.year >= 1879 {
-                y.observe_day(.Some(y.date(7, 1)), .SatSunToNextMon)
-            }
+            observe_july_1(mut y, .SatSunToNextMon)
             if y.year >= 1912 {
                 y.nth(3, .Mon, 8, "Discovery Day")
             }

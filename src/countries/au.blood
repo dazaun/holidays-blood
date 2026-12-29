@@ -5,7 +5,6 @@ pub fn country() -> holidays.Country {
     holidays.Country {
         code: "AU"
         name: "Australia"
-        // %s (observed).
         first_year: 1801
         subdivisions: [
             .{ code: "ACT", aliases: ["Australian Capital Territory"] },
@@ -48,7 +47,7 @@ priv fn rules(mut y: holidays.Year) {
 priv fn common_days(mut y: holidays.Year) {
     y.on(1, 1, "New Year's Day")
     if y.year >= 1935 {
-        y.on(1, 26, australia_day(y))
+        y.on(1, 26, "Australia Day")
     }
     if y.year >= 1921 {
         y.on(4, 25, "ANZAC Day")

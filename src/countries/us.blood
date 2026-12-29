@@ -181,6 +181,11 @@ priv fn election_day(mut y: holidays.Year) {
     y.add(std.time.add_days(y.nth_date(1, .Mon, 11), 1), "Election Day")
 }
 
+/// Several states close only for the elections of the president and the Congress, in even years.
+priv fn general_election_day(mut y: holidays.Year) {
+    if y.year >= 2008 && y.year % 2 == 0 { election_day(mut y) }
+}
+
 /// Christmas Day takes the days after it, so Christmas Eve moves back: on Friday to Thursday, on
 /// Saturday and Sunday to Friday.
 priv fn christmas_eve(mut y: holidays.Year) {
@@ -383,9 +388,7 @@ priv fn subdivision_rules(mut y: holidays.Year) {
                     y.nth(3, .Mon, 2, "Washington's Birthday")
                 }
             }
-            if y.year >= 2008 && y.year % 2 == 0 {
-                election_day(mut y)
-            }
+            general_election_day(mut y)
             if y.year >= 1975 {
                 day_after_thanksgiving(mut y, "Day After Thanksgiving")
             }
@@ -442,17 +445,14 @@ priv fn subdivision_rules(mut y: holidays.Year) {
             }
             if y.year >= 1872 {
                 y.on(6, 11, "Kamehameha Day")
-                let jun_11 = y.last
                 if y.year >= 2011 {
-                    y.observe_day(jun_11, weekend_rule(y))
+                    observe_weekend(mut y)
                 }
             }
             if y.year >= 1959 {
                 y.nth(3, .Fri, 8, "Statehood Day")
             }
-            if y.year >= 2008 && y.year % 2 == 0 {
-                election_day(mut y)
-            }
+            general_election_day(mut y)
         }
         "IA" => {
             if y.year >= 1971 {
@@ -480,9 +480,7 @@ priv fn subdivision_rules(mut y: holidays.Year) {
             if y.year >= 1978 {
                 y.nth(1, .Mon, 3, "Casimir Pulaski Day")
             }
-            if y.year >= 2008 && y.year % 2 == 0 {
-                election_day(mut y)
-            }
+            general_election_day(mut y)
         }
         "IN" => {
             y.good_friday("Good Friday")
@@ -514,9 +512,7 @@ priv fn subdivision_rules(mut y: holidays.Year) {
                 y.carnival_tuesday("Mardi Gras")
             }
             y.good_friday("Good Friday")
-            if y.year >= 2008 && y.year % 2 == 0 {
-                election_day(mut y)
-            }
+            general_election_day(mut y)
         }
         "MA" => {
             if y.year >= 1894 {
@@ -558,9 +554,7 @@ priv fn subdivision_rules(mut y: holidays.Year) {
                 y.on(12, 31, "New Year's Eve")
                 observe_weekend(mut y)
             }
-            if y.year >= 2008 && y.year % 2 == 0 {
-                election_day(mut y)
-            }
+            general_election_day(mut y)
             if y.year >= 2017 {
                 day_after_thanksgiving(mut y, "Day After Thanksgiving")
             }
@@ -581,9 +575,7 @@ priv fn subdivision_rules(mut y: holidays.Year) {
             observe_weekend(mut y)
             y.good_friday("Good Friday")
             y.nth(2, .Mon, 10, "Commonwealth Cultural Day")
-            if y.year >= 2008 && y.year % 2 == 0 {
-                election_day(mut y)
-            }
+            general_election_day(mut y)
             y.on(11, 4, "Citizenship Day")
             observe_weekend(mut y)
             y.on(12, 8, "Constitution Day")
@@ -602,9 +594,7 @@ priv fn subdivision_rules(mut y: holidays.Year) {
             if y.year >= 1971 {
                 y.nth(3, .Mon, 2, "Lincoln's and Washington's Birthdays")
             }
-            if y.year >= 2008 && y.year % 2 == 0 {
-                election_day(mut y)
-            }
+            general_election_day(mut y)
         }
         "NC" => {
             y.good_friday("Good Friday")
@@ -641,9 +631,7 @@ priv fn subdivision_rules(mut y: holidays.Year) {
             if y.year >= 1986 {
                 y.nth(3, .Mon, 1, "Dr. Martin Luther King Jr. / Civil Rights Day")
             }
-            if y.year >= 2008 && y.year % 2 == 0 {
-                election_day(mut y)
-            }
+            general_election_day(mut y)
             if y.year >= 1975 {
                 day_after_thanksgiving(mut y, "Day After Thanksgiving")
             }
@@ -655,9 +643,7 @@ priv fn subdivision_rules(mut y: holidays.Year) {
                 y.nth(3, .Mon, 2, "Presidents Day")
             }
             y.good_friday("Good Friday")
-            if y.year >= 2008 && y.year % 2 == 0 {
-                election_day(mut y)
-            }
+            general_election_day(mut y)
         }
         "NM" => {
             if y.year >= 1971 {
@@ -739,37 +725,23 @@ priv fn subdivision_rules(mut y: holidays.Year) {
                     y.observe(.SunToNextMon)
                 }
             }
-            // ...Día de las Mujeres y Hombres Próceres de Puerto Rico.
-            // Law No. 152 of Jul 23, 2018.
-            // George Washington Day, Presidents' Day, and the Day of the Women and Men
-            // Heroes of Puerto Rico.
-            // ...Día del Prócer y la Mujer Ilustre de Puerto Rico.
-            // Law No. 40 of Mar 25, 2015.
-            // George Washington Day, Presidents' Day, and the Day of the Hero
-            // and the Illustrious Woman of Puerto Rico.
-            // ...Día de los Próceres Puertorriqueños.
-            // Law No. 111 of Jul 29, 2014.
-            // George Washington Day, Presidents' Day, and the Puerto Rican Heroes Day.
+            // Día de Jorge Washington.
             if y.year >= 1971 {
-                if y.year >= 2019 {
-                    y.nth(3, .Mon, 2, "George Washington Day, Presidents' Day, and the Day of the Women and Men Heroes of Puerto Rico")
+                // Día de los Próceres Puertorriqueños: Law No. 111 of Jul 29, 2014.
+                // Día del Prócer y la Mujer Ilustre de Puerto Rico: Law No. 40 of Mar 25, 2015.
+                // Día de las Mujeres y Hombres Próceres de Puerto Rico: Law No. 152 of Jul 23, 2018.
+                let name = if y.year >= 2019 {
+                    "George Washington Day, Presidents' Day, and the Day of the Women and Men Heroes of Puerto Rico"
                 } else if y.year >= 2016 {
-                    y.nth(3, .Mon, 2, "George Washington Day, Presidents' Day, and the Day of the Hero and the Illustrious Woman of Puerto Rico")
+                    "George Washington Day, Presidents' Day, and the Day of the Hero and the Illustrious Woman of Puerto Rico"
                 } else if y.year >= 2015 {
-                    y.nth(3, .Mon, 2, "George Washington Day, Presidents' Day, and the Puerto Rican Heroes Day")
+                    "George Washington Day, Presidents' Day, and the Puerto Rican Heroes Day"
                 } else {
-                    y.nth(3, .Mon, 2, "George Washington Day")
+                    "George Washington Day"
                 }
+                y.nth(3, .Mon, 2, name)
             } else {
-                if y.year >= 2019 {
-                    y.on(2, 22, "George Washington Day, Presidents' Day, and the Day of the Women and Men Heroes of Puerto Rico")
-                } else if y.year >= 2016 {
-                    y.on(2, 22, "George Washington Day, Presidents' Day, and the Day of the Hero and the Illustrious Woman of Puerto Rico")
-                } else if y.year >= 2015 {
-                    y.on(2, 22, "George Washington Day, Presidents' Day, and the Puerto Rican Heroes Day")
-                } else {
-                    y.on(2, 22, "George Washington Day")
-                }
+                y.on(2, 22, "George Washington Day")
                 y.observe(.SunToNextMon)
             }
             // Día de la Abolición de la Esclavitud.
@@ -1030,9 +1002,7 @@ priv fn subdivision_rules(mut y: holidays.Year) {
                 y.on(6, 20, "West Virginia Day")
                 observe_weekend(mut y)
             }
-            if y.year >= 2008 && y.year % 2 == 0 {
-                election_day(mut y)
-            }
+            general_election_day(mut y)
             if y.year >= 1975 {
                 day_after_thanksgiving(mut y, "Day After Thanksgiving")
             }

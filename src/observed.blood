@@ -1,6 +1,6 @@
 /// Observed days: what a country does when a holiday falls on a weekend, or on another holiday.
 ///
-/// `observe` adds a second day and keeps the holiday; `move` takes the holiday away from its own
+/// `observe` adds a second day and keeps the holiday; `move_last` takes the holiday away from its own
 /// date. Both do nothing when the caller asked for `observed: false`.
 namespace holidays
 
@@ -25,8 +25,6 @@ pub enum Rule {
     SatSunMonToNextMonTueTue
     FriSatSunToPrevThuFriFri
     AllToNextMon
-    /// Tuesday to Thursday go back, Friday to Sunday go forward.
-    AllToNearestMon
     /// The holiday is dropped on Sunday.
     SunToNone
     /// The holiday is dropped on Tuesday and Saturday.
@@ -57,7 +55,6 @@ priv fn Rule.shifts(rule: Rule) -> [i64; 7] {
         .SatSunMonToNextMonTueTue => [1, 0, 0, 0, 0, 2, 2]
         .FriSatSunToPrevThuFriFri => [0, 0, 0, 0, -1, -1, -2]
         .AllToNextMon => [0, 6, 5, 4, 3, 2, 1]
-        .AllToNearestMon => [0, -1, -2, -3, 3, 2, 1]
         .SunToNone => [0, 0, 0, 0, 0, 0, NONE]
         .TueSatToNone => [0, NONE, 0, 0, 0, NONE, 0]
         .MonOnly => [0, NONE, NONE, NONE, NONE, NONE, NONE]
@@ -136,5 +133,5 @@ priv fn Year.next_workday(y: Year, date: std.time.Date) -> std.time.Date {
     date
 }
 
-/// `observe_day` and `move_day` act only from the year observed days began.
+/// The functions above act only from the year observed days began.
 priv fn Year.shifting(y: Year) -> bool { y.observed && y.year >= y.observed_since }

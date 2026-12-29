@@ -43,9 +43,6 @@ priv fn rules(mut y: holidays.Year) {
     y.ascension_day("Kristi himmelfartsdag", "Ascension Day")
     y.pentecost("Første pinsedag", "Pentecost")
     y.pentecost_monday("Andre pinsedag", "Pentecost Monday")
-    // According to https://no.wikipedia.org/wiki/Første_juledag,
-    // these dates are only valid from year > 1700
-    // Wikipedia has no source for the statement, so leaving this be for now
     y.on(12, 25, "Første juledag", "Christmas Day")
     y.on(12, 26, "Andre juledag", "Second Day of Christmas")
 }

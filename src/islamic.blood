@@ -1,8 +1,8 @@
 /// The two great feasts of the Islamic calendar.
 ///
-/// A month begins when the calendar of Umm al-Qura, made in Mecca, says that the new moon is there.
-/// No short rule gives these dates, so this is data of the original: from one feast to the next it is
-/// 354 or 355 days, written here as the last digit.
+/// Its months begin with the new moon and its year is 354 or 355 days long, so the feasts move through
+/// ours. No short rule gives the exact dates, so this is data of the original: the days from one feast
+/// to the next, each written as its last digit.
 namespace holidays
 
 /// Eid al-Adha, the feast of sacrifice on the 10th day of the 12th month, from December 8th, 2008.

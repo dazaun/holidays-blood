@@ -11,7 +11,7 @@ pub fn country() -> holidays.Country {
 }
 
 priv fn rules(mut y: holidays.Year) {
-    y.name_swaps("Pihenőnap (%s-től helyettesítve)", "Day off (substituted from %s)", "%Y. %m. %d.", "%m/%d/%Y")
+    y.name_swaps(.{ label: "Pihenőnap (%s-től helyettesítve)", date_format: "%Y. %m. %d." }, .{ label: "Day off (substituted from %s)", date_format: "%m/%d/%Y" })
     y.on(1, 1, "Újév", "New Year's Day")
     if y.year <= 1950 || y.year >= 1989 {
         y.on(3, 15, "Nemzeti ünnep", "National Day")
@@ -60,6 +60,7 @@ priv fn rules(mut y: holidays.Year) {
             y.on(11, 7, "A nagy októberi szocialista forradalom ünnepe", "Great October Socialist Revolution Day")
         }
     }
+    // Bridge days: the day off, then the weekend day that was worked for it.
     y.swap(1991, 8, 19, 8, 17)
     y.swap(1992, 8, 21, 8, 29)
     y.swap(1992, 12, 24, 12, 19)

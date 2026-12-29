@@ -69,18 +69,9 @@ priv fn rules(mut y: holidays.Year) {
     y.on(12, 24, "Jouluaatto", "Christmas Eve")
     y.on(12, 25, "Joulupäivä", "Christmas Day")
     y.on(12, 26, "Tapaninpäivä", "Second Day of Christmas")
-    subdivision_rules(mut y)
-}
-
-priv fn subdivision_rules(mut y: holidays.Year) {
-    match y.subdivision {
-        "01" => {
-            // Celebrated since 1993 when the 70th anniversary of the Autonomy Act of 1920 was
-            // first formally recognized as a flag day.
-            if y.year >= 1993 {
-                y.on(6, 9, "Ahvenanmaan itsehallintopäivä", "Åland's Autonomy Day")
-            }
-        }
-        _ => {}
+    // Åland. Celebrated since 1993 when the 70th anniversary of the Autonomy Act of 1920 was
+    // first formally recognized as a flag day.
+    if y.subdivision == "01" && y.year >= 1993 {
+        y.on(6, 9, "Ahvenanmaan itsehallintopäivä", "Åland's Autonomy Day")
     }
 }

@@ -1,0 +1,152 @@
+/// Tests of the public API: places, errors, languages, observed days, working days, and what must
+/// hold for every list of holidays.
+namespace holidays.tests
+
+/// A date from text such as `2026-12-25`.
+fn day(text: str) -> std.time.Date fails { std.Malformed } { std.time.parse_date(text)? }
+
+/// The names of one day, joined as the original joins them; empty if it is no holiday.
+fn names(country: str, subdivision: str, date: str, options: holidays.Options = .{}) -> str fails { holidays.Error, std.Malformed } {
+    std.text.join(holidays.calendar(country, subdivision, options)?.names_on(day(date)?), "; ")
+}
+
+test "of lists a year in order" {
+    let found = holidays.of("AT", "", 2026)?
+    assert found.len() == 13
+    assert found[0] == holidays.Holiday { date: day("2026-01-01")?, name: "Neujahr" }
+    assert found[12] == holidays.Holiday { date: day("2026-12-26")?, name: "Stephanstag" }
+}
+
+test "two holidays on one day are two entries in the order of their names" {
+    // In 2008 Ascension Day was on May 1.
+    let found = [d.name.clone() for d in holidays.of("AT", "", 2008)? if d.date == day("2008-05-01")?]
+    assert std.text.join(found, "; ") == "Christi Himmelfahrt; Staatsfeiertag"
+    assert names("AT", "", "2008-05-01")? == "Christi Himmelfahrt; Staatsfeiertag"
+}
+
+test "names in English and in the country's language" {
+    assert names("DE", "", "2026-10-03")? == "Tag der Deutschen Einheit"
+    assert names("DE", "", "2026-10-03", language: .English)? == "German Unity Day"
+}
+
+test "observed days can be left out" {
+    // July 4, 2026 is a Saturday.
+    assert names("US", "", "2026-07-03")? == "Independence Day (observed)"
+    assert names("US", "", "2026-07-03", observed: false)? == ""
+    assert names("US", "", "2026-07-04", observed: false)? == "Independence Day"
+}
+
+test "an alias is the same place as its code" {
+    assert holidays.of("DE", "Bayern", 2026)? == holidays.of("DE", "BY", 2026)?
+    assert holidays.of("DE", "BY", 2026)? != holidays.of("DE", "", 2026)?
+}
+
+test "an unknown country or subdivision is an error that names it" {
+    assert (try holidays.of("XX", "", 2026)) == .Err(holidays.Error.UnknownCountry { country: "XX" })
+    // Codes are upper case, as ISO 3166 writes them.
+    assert (try holidays.of("at", "", 2026)) == .Err(holidays.Error.UnknownCountry { country: "at" })
+    assert (try holidays.of("", "", 2026)) == .Err(holidays.Error.UnknownCountry { country: "" })
+    assert (try holidays.of("AT", "BY", 2026)) == .Err(holidays.Error.UnknownSubdivision { country: "AT", subdivision: "BY" })
+}
+
+test "years without rules are empty" {
+    for country in holidays.countries() {
+        assert holidays.of(country.code, "", country.first_year - 1)?.is_empty()
+        assert !holidays.of(country.code, "", country.first_year)?.is_empty()
+        assert !holidays.of(country.code, "", holidays.LAST_YEAR)?.is_empty()
+        assert holidays.of(country.code, "", holidays.LAST_YEAR + 1)?.is_empty()
+    }
+}
+
+test "the list of countries is complete, sorted and without doubles" {
+    let countries = holidays.countries()
+    assert countries.len() == 36
+    let places: u64 = 0
+    for i in 0..countries.len() {
+        if i > 0 { assert countries[i - 1].code < countries[i].code }
+        let seen: Set<str> = Set.new()
+        for part in countries[i].subdivisions {
+            assert seen.insert(part.code.clone())
+            for alias in part.aliases { assert seen.insert(alias.clone()) }
+        }
+        places += countries[i].subdivisions.len()
+    }
+    assert places == 392
+}
+
+test "every list is sorted, without doubles and inside its year" {
+    // Years with an early Easter, a late one, leap years, and the years with most exceptions.
+    for year in [1913i32, 1943, 1954, 2008, 2011, 2016, 2020, 2022, 2026, 2038, 2100] {
+        for country in holidays.countries() {
+            let codes: Vec<str> = [""]
+            for part in country.subdivisions { codes.push(part.code.clone()) }
+            for code in codes {
+                for observed in [true, false] {
+                    let found = holidays.of(country.code, code, year, observed: observed)?
+                    for i in 0..found.len() {
+                        assert found[i].date.year == year
+                        assert !found[i].name.is_empty() && !found[i].name.contains("%")
+                        if i > 0 { assert found[i - 1] < found[i] }
+                    }
+                }
+            }
+        }
+    }
+}
+
+test "a holiday and a weekend are no working days" {
+    let vienna = holidays.calendar("AT", "9")?
+    assert vienna.is_holiday(day("2026-01-06")?)
+    assert !vienna.is_holiday(day("2026-01-07")?)
+    assert !vienna.is_working_day(day("2026-01-06")?)
+    assert vienna.is_working_day(day("2026-01-07")?)
+    assert vienna.is_weekend(day("2026-01-10")?)
+    assert !vienna.is_working_day(day("2026-01-10")?)
+}
+
+test "the next working day crosses holidays, weekends and the end of the year" {
+    let austria = holidays.calendar("AT", "")?
+    // Thursday, December 24, 2026; then two holidays, a Sunday, Monday.
+    assert austria.next_working_day(day("2026-12-24")?) == day("2026-12-28")?
+    // New Year's Day 2027 is a Friday.
+    assert austria.next_working_day(day("2026-12-31")?) == day("2027-01-04")?
+    assert austria.add_working_days(day("2027-01-04")?, -1) == day("2026-12-31")?
+}
+
+test "zero working days stay on a working day and leave a day off" {
+    let austria = holidays.calendar("AT", "")?
+    assert austria.add_working_days(day("2026-01-05")?, 0) == day("2026-01-05")?
+    assert austria.add_working_days(day("2026-01-06")?, 0) == day("2026-01-07")?
+}
+
+test "working days are counted with both ends and in either order" {
+    let austria = holidays.calendar("AT", "")?
+    let (first, last) = (day("2026-01-01")?, day("2026-01-09")?)
+    // January 2, 5, 7, 8 and 9: the 1st and the 6th are holidays.
+    assert austria.count_working_days(first, last) == 5
+    assert austria.count_working_days(last, first) == 5
+    assert austria.count_working_days(last, last) == 1
+    assert austria.count_working_days(first, first) == 0
+}
+
+test "a Saturday that is worked for another day off is a working day" {
+    let hungary = holidays.calendar("HU", "")?
+    // Friday, January 2, 2026 was off, Saturday, January 10 was worked for it.
+    assert hungary.is_holiday(day("2026-01-02")?)
+    assert hungary.is_weekend(day("2026-01-10")?)
+    assert hungary.is_working_day(day("2026-01-10")?)
+    assert !hungary.is_working_day(day("2026-01-17")?)
+    assert hungary.next_working_day(day("2026-01-09")?) == day("2026-01-10")?
+}
+
+test "counting and adding working days agree" {
+    for code in ["AT", "HU", "US"] {
+        let place = holidays.calendar(code, "")?
+        let first = place.add_working_days(day("2025-11-03")?, 0)
+        for n in 1i64..=90 {
+            let last = place.add_working_days(first, n)
+            assert place.count_working_days(first, last) == n.to_u64() + 1
+            assert place.add_working_days(last, -n) == first
+        }
+    }
+}

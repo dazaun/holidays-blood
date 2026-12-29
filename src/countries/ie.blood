@@ -15,6 +15,7 @@ priv fn rules(mut y: holidays.Year) {
         y.on(1, 1, "New Year's Day")
     }
     if y.year >= 2023 {
+        // The first Monday of February, but on the day itself when that is a Friday.
         if std.time.weekday(y.date(2, 1)) is .Fri {
             y.on(2, 1, "Saint Brigid's Day")
         } else {

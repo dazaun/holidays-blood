@@ -16,7 +16,7 @@ priv fn rules(mut y: holidays.Year) {
     y.label_observed("%s (почивен ден)", "%s (observed)")
     // Labor Code changes - State Gazette, Issue 105, 30.12.2016.
     y.observe_since(2017)
-    y.name_swaps("Почивен ден (прехвърлен от %s)", "Day off (substituted from %s)", "%d.%m.%Y", "%m/%d/%Y")
+    y.name_swaps(.{ label: "Почивен ден (прехвърлен от %s)", date_format: "%d.%m.%Y" }, .{ label: "Day off (substituted from %s)", date_format: "%m/%d/%Y" })
     y.on(1, 1, "Нова година", "New Year's Day")
     y.on(3, 3, "Ден на Освобождението на България от османско иго", "Liberation Day")
     // Labor Code changes - State Gazette, Issue 15, 23.02.2010.
@@ -61,6 +61,7 @@ priv fn rules(mut y: holidays.Year) {
     y.on(12, 26, "Рождество Христово", "Christmas Day")
     observe_holidays(mut y)
     y.once(2004, 4, 2, "Официален празник", "Official Holiday")
+    // Bridge days: the day off, then the weekend day that was worked for it.
     y.swap(2004, 5, 7, 5, 15)
     y.swap(2005, 3, 4, 3, 12)
     y.swap(2005, 5, 23, 5, 28)

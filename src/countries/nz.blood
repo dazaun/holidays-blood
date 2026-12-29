@@ -5,7 +5,6 @@ pub fn country() -> holidays.Country {
     holidays.Country {
         code: "NZ"
         name: "New Zealand"
-        // %s (observed).
         first_year: 1894
         subdivisions: [
             .{ code: "AUK", aliases: ["Auckland", "Tāmaki-Makaurau", "AU"] },
@@ -33,16 +32,9 @@ pub fn country() -> holidays.Country {
 
 priv fn rules(mut y: holidays.Year) {
     y.label_observed("%s (observed)")
-    // Bank Holidays Act 1873
-    // The Employment of Females Act 1873
-    // Factories Act 1894
-    // Industrial Conciliation and Arbitration Act 1894
-    // Labour Day Act 1899
-    // Anzac Day Act 1920, 1949, 1956
-    // New Zealand Day Act 1973
-    // Waitangi Day Act 1960, 1976
-    // Sovereign's Birthday Observance Act 1937, 1952
-    // Holidays Act 1981, 2003
+    // The rules come from the Holidays Acts of 1981 and 2003 and, before them, from an act for each
+    // day: Labour Day 1899, Anzac Day 1920, the Sovereign's Birthday 1937 and 1952, New Zealand Day
+    // 1973, Waitangi Day 1976.
     y.on(1, 1, "New Year's Day")
     y.observe(.SatSunToNextMonTue)
     y.on(1, 2, "Day after New Year's Day")
@@ -53,16 +45,14 @@ priv fn rules(mut y: holidays.Year) {
         } else {
             y.on(2, 6, "New Zealand Day")
         }
-        let feb_6 = y.last
         if y.year >= 2014 {
-            y.observe_day(feb_6, .SatSunToNextMon)
+            y.observe(.SatSunToNextMon)
         }
     }
     if y.year >= 1921 {
         y.on(4, 25, "Anzac Day", "ANZAC Day")
-        let apr_25 = y.last
         if y.year >= 2014 {
-            y.observe_day(apr_25, .SatSunToNextMon)
+            y.observe(.SatSunToNextMon)
         }
     }
     y.good_friday("Good Friday")

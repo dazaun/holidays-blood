@@ -29,19 +29,10 @@ from pathlib import Path
 import holidays
 import holidays.holiday_base
 
-STEPS = (-300, -1, 0, 1, 25, 300)
-
-# Codes the original accepts with a deprecation warning, because the place got another code or is
-# a country of its own there. The library leaves them out.
-DEPRECATED = {
-    "DE": {"BYP"},
-    "FR": {"Alsace-Moselle", "GES", "Métropole", "Saint-Barthélémy"},
-    "GB": {"UK"},
-    "NO": {"30", "38", "54"},
-    "NZ": {"New Plymouth", "STC", "WTL", "Westland"},
-    "PT": {"Ext"},
-    "US": {"FM", "MH", "PW"},
-}
+# Where the nth working day is asked for, the same as in compare/main.blood: from January 1st and
+# December 1st, so that 30 working days cross the end of a year in both directions.
+MONTHS = (1, 12)
+STEPS = (-30, -1, 0, 1, 30)
 
 
 # --- Locale files ---
@@ -102,8 +93,8 @@ def use_translations(directory, codes):
 
 
 def subdivisions(code):
-    country = getattr(holidays, code)
-    return [s for s in country.subdivisions if s not in DEPRECATED.get(code, ())]
+    """All of them, without the old codes that the original still accepts with a warning."""
+    return getattr(holidays, code).subdivisions
 
 
 def original_places(codes):
@@ -137,9 +128,9 @@ def original_work(code, place, first, last):
             start = date(year, 1, 1)
             counts = "".join(
                 str(days.get_working_days_count(start + timedelta(n), start + timedelta(n + 4)))
-                for n in range(0, 365, 5)
+                for n in range(0, 366, 5)
             )
-            nth = [str(days.get_nth_working_day(date(year, m, 1), n)) for m in (1, 7) for n in STEPS]
+            nth = [str(days.get_nth_working_day(date(year, m, 1), n)) for m in MONTHS for n in STEPS]
             yield "|".join([code, place, f"{observed:d}", str(year), counts, *nth])
 
 
@@ -176,8 +167,7 @@ def original_lines(kind, code, place, first, last, cache):
 
 def compare(job):
     kind, program, code, place, first, last, cache = job
-    prefix = f"{code}|{place}|"
-    ours = [line for line in run(program, kind, first, last, code) if line.startswith(prefix)]
+    ours = run(program, kind, first, last, code, place)
     theirs = original_lines(kind, code, place, first, last, cache)
     return kind, code, len(theirs), list(differences(ours, theirs))
 
@@ -188,7 +178,7 @@ def main():
     parser.add_argument("--from", dest="first", type=int, default=1900, metavar="YEAR")
     parser.add_argument("--to", dest="last", type=int, default=2100, metavar="YEAR")
     parser.add_argument("--program", help="a built program; without it, `blood build` makes one")
-    parser.add_argument("--no-work", action="store_true", help="skip the working days, the slow part")
+    parser.add_argument("--no-work", action="store_true", help="skip the working days")
     parser.add_argument("--cache", metavar="DIR", help="keep the lines of the original there for the next run")
     parser.add_argument("--show", type=int, default=20, metavar="N", help="differences per country to print")
     options = parser.parse_args()

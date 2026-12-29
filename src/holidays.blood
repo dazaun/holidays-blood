@@ -1,7 +1,7 @@
 /// Public holidays by country, subdivision and year.
 ///
 /// ```
-/// for day in holidays.of("AT", "9", 2026)? { use("${day.date} ${day.name}") }
+/// for day in holidays.of("AT", "9", 2026)? { use("${std.time.format_date(day.date)} ${day.name}") }
 /// ```
 ///
 /// Use [[calendar]] to ask several questions about one place, such as working days.
@@ -42,7 +42,8 @@ pub enum Error {
 }
 
 /// The holidays of one place: a country, or a subdivision with the country's own days.
-/// Get one from [[calendar]].
+/// Get one from [[calendar]]. It stores no days: each question about a date calculates that year
+/// again, so take the list of [[Calendar.year]] for many dates of one year.
 pub struct Calendar {
     priv country: Country
     priv subdivision: str

@@ -24,7 +24,6 @@ pub fn country() -> holidays.Country {
 
 priv fn rules(mut y: holidays.Year) {
     y.on(1, 1, "Deň vzniku Slovenskej republiky", "Day of the Establishment of the Slovak Republic")
-    // Epiphany.
     y.on(1, 6, "Zjavenie Pána (Traja králi a vianočný sviatok pravoslávnych kresťanov)", "Epiphany (Three Kings' Day and Orthodox Christmas)")
     y.good_friday("Veľký piatok", "Good Friday")
     y.easter_monday("Veľkonočný pondelok", "Easter Monday")

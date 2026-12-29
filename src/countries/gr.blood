@@ -32,6 +32,5 @@ priv fn rules(mut y: holidays.Year) {
     y.on(8, 15, "Κοίμηση της Θεοτόκου", "Dormition of the Mother of God")
     y.on(10, 28, "Ημέρα του Όχι", "Ohi Day")
     y.on(12, 25, "Χριστούγεννα", "Christmas Day")
-    // Glorifying of the Mother of God.
     y.on(12, 26, "Σύναξη της Υπεραγίας Θεοτόκου", "Glorifying Mother of God")
 }

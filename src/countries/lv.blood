@@ -15,7 +15,7 @@ priv fn rules(mut y: holidays.Year) {
     y.label_observed("%s (brīvdiena)", "%s (observed)")
     // Law of May 24, 2007.
     y.observe_since(2007)
-    y.name_swaps("Brīvdiena (pārcelta no %s)", "Day off (substituted from %s)", "%d.%m.%Y", "%m/%d/%Y")
+    y.name_swaps(.{ label: "Brīvdiena (pārcelta no %s)", date_format: "%d.%m.%Y" }, .{ label: "Day off (substituted from %s)", date_format: "%m/%d/%Y" })
     y.on(1, 1, "Jaungada diena", "New Year's Day")
     y.good_friday("Lielā Piektdiena", "Good Friday")
     y.easter_sunday("Pirmās Lieldienas", "Easter Sunday")
@@ -51,6 +51,7 @@ priv fn rules(mut y: holidays.Year) {
     y.on(12, 25, "Pirmie Ziemassvētki", "Christmas Day")
     y.on(12, 26, "Otrie Ziemassvētki", "Second Day of Christmas")
     y.on(12, 31, "Vecgada diena", "New Year's Eve")
+    // Bridge days: the day off, then the weekend day that was worked for it.
     y.swap(2001, 12, 24, 12, 22)
     y.swap(2002, 12, 30, 12, 28)
     y.swap(2003, 11, 17, 11, 15)

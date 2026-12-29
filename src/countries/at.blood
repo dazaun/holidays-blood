@@ -1,4 +1,7 @@
 /// Austria. The sources for the rules are listed in `holidays/countries/austria.py` of the original.
+///
+/// This file shows the pattern of a country: `country()` describes it, `rules` adds the holidays of
+/// one year. Larger ones add the days of the subdivisions in `subdivision_rules`, as `de.blood` does.
 namespace holidays.at
 
 pub fn country() -> holidays.Country {
@@ -30,7 +33,7 @@ priv fn rules(mut y: holidays.Year) {
         y.on(1, 6, "Heilige Drei Könige", "Epiphany")
     }
     y.easter_monday("Ostermontag", "Easter Monday")
-    // Added via via StGBl. Nr. 116/1945.
+    // Added via StGBl. Nr. 116/1945.
     if y.year >= 1946 {
         y.on(5, 1, "Staatsfeiertag", "Labor Day")
     }

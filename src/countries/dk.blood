@@ -19,7 +19,6 @@ priv fn rules(mut y: holidays.Year) {
     y.easter_monday("Anden påskedag", "Easter Monday")
     // Removed via Act no. 214 of 06/03/2023, in effect January 1st, 2024.
     if y.year <= 2023 {
-        // Great Day of Prayers.
         y.easter_plus(26, "Store bededag", "Great Prayer Day")
     }
     y.ascension_day("Kristi himmelfartsdag", "Ascension Day")

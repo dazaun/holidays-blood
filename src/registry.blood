@@ -1,5 +1,5 @@
 /// The list of countries. A new country needs a file in `countries/`, its code in `CODES` and a
-/// line in `find_country`.
+/// line in `find_country`; `at.blood` shows the pattern.
 namespace holidays
 
 priv const CODES: [str; 36] = [
