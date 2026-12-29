@@ -27,7 +27,7 @@ assert vienna.next_working_day(new_year) == std.time.date(2027, 1, 4)?
 ## Add it to a project
 
 ```sh
-blood pkg add github:dazaun/holidays-blood@v0.1.0
+blood pkg add github:dazaun/holidays-blood@v0.1.1 --name holidays
 ```
 
 Or write the lines yourself in `package.blood` and run `blood pkg lock`:
@@ -35,7 +35,7 @@ Or write the lines yourself in `package.blood` and run `blood pkg lock`:
 ```blood
 deps: [Dep {
     name: "holidays"
-    source: .Git { url: "https://github.com/dazaun/holidays-blood", tag: "v0.1.0" }
+    source: .Git { url: "https://github.com/dazaun/holidays-blood", tag: "v0.1.1" }
     caps: []
 }]
 ```

@@ -3,7 +3,7 @@
 /// files, no network, no FFI. The caller passes the year or the date.
 Package {
     name: "holidays"
-    version: "0.1.0"
+    version: "0.1.1"
     src: "src"
     caps: []
 }
