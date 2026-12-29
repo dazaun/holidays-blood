@@ -95,6 +95,9 @@ Result for this version, against 0.111 of the original: **no difference**.
   year. Each place counts with both observed settings, and for the holidays with both languages.
 - 1776 to 1899: 538,248 lines of holidays. The working days were not compared for these years.
 
+A second, separate script asked the package `holidays` 0.111 from PyPI for the
+years 1850 to 2103: 4,327,652 lines, also without a difference.
+
 `blood test` checks known dates of every country, the errors, working days, and that every list is sorted,
 without doubles and inside its year.
 
