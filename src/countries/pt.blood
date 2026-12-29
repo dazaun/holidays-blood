@@ -1,0 +1,139 @@
+/// Portugal. The sources for the rules are listed in `holidays/countries/portugal.py` of the original.
+namespace holidays.pt
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "PT"
+        name: "Portugal"
+        first_year: 1801
+        subdivisions: [
+            .{ code: "01", aliases: ["Aveiro"] },
+            .{ code: "02", aliases: ["Beja"] },
+            .{ code: "03", aliases: ["Braga"] },
+            .{ code: "04", aliases: ["Bragança"] },
+            .{ code: "05", aliases: ["Castelo Branco"] },
+            .{ code: "06", aliases: ["Coimbra"] },
+            .{ code: "07", aliases: ["Évora"] },
+            .{ code: "08", aliases: ["Faro"] },
+            .{ code: "09", aliases: ["Guarda"] },
+            .{ code: "10", aliases: ["Leiria"] },
+            .{ code: "11", aliases: ["Lisboa"] },
+            .{ code: "12", aliases: ["Portalegre"] },
+            .{ code: "13", aliases: ["Porto"] },
+            .{ code: "14", aliases: ["Santarém"] },
+            .{ code: "15", aliases: ["Setúbal"] },
+            .{ code: "16", aliases: ["Viana do Castelo"] },
+            .{ code: "17", aliases: ["Vila Real"] },
+            .{ code: "18", aliases: ["Viseu"] },
+            .{ code: "20", aliases: ["Região Autónoma dos Açores"] },
+            .{ code: "30", aliases: ["Região Autónoma da Madeira"] },
+        ]
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.on(1, 1, "Ano Novo", "New Year's Day")
+    y.good_friday("Sexta-feira Santa", "Good Friday")
+    y.easter_sunday("Páscoa", "Easter Sunday")
+    // Revoked holidays in 2013-2015.
+    if y.year <= 2012 || y.year >= 2016 {
+        y.corpus_christi("Corpo de Deus", "Corpus Christi")
+        if y.year >= 1910 {
+            y.on(10, 5, "Implantação da República", "Republic Day")
+        }
+        y.on(11, 1, "Dia de Todos os Santos", "All Saints' Day")
+        if y.year >= 1823 {
+            y.on(12, 1, "Restauração da Independência", "Restoration of Independence Day")
+        }
+    }
+    if y.year >= 1974 {
+        y.on(4, 25, "Dia da Liberdade", "Freedom Day")
+        y.on(5, 1, "Dia do Trabalhador", "Labor Day")
+    }
+    if y.year >= 1911 {
+        if y.between(1933, 1973) {
+            y.on(6, 10, "Dia de Camões, de Portugal e da Raça", "Day of Camões, Portugal, and the Portuguese Race")
+        } else if y.year >= 1978 {
+            y.on(6, 10, "Dia de Portugal, de Camões e das Comunidades Portuguesas", "Day of Portugal, Camões, and the Portuguese Communities")
+        } else {
+            y.on(6, 10, "Dia de Portugal", "Portugal Day")
+        }
+    }
+    y.on(8, 15, "Assunção de Nossa Senhora", "Assumption Day")
+    y.on(12, 8, "Imaculada Conceição", "Immaculate Conception")
+    y.on(12, 25, "Dia de Natal", "Christmas Day")
+    // The municipal holidays came with the republic, by decree of October 12th, 1910.
+    if y.year >= 1911 { subdivision_rules(mut y) }
+}
+
+priv fn subdivision_rules(mut y: holidays.Year) {
+    match y.subdivision {
+        "01" => {
+            y.on(5, 12, "Dia de Santa Joana", "Saint Joanna's Day")
+        }
+        "02" => {
+            y.ascension_day("Quinta-feira da Ascensão", "Ascension Day")
+        }
+        "03" | "13" => {
+            y.on(6, 24, "Dia de São João", "Saint John's Day")
+        }
+        "04" => {
+            y.on(8, 22, "Dia de Nossa Senhora das Graças", "Feast of Our Lady of Graces")
+        }
+        "05" => {
+            y.easter_plus(16, "Dia de Nossa Senhora de Mércoles", "Feast of Our Lady of Mércoles")
+        }
+        "06" => {
+            y.on(7, 4, "Dia de Santa Isabel", "Saint Elizabeth's Day")
+        }
+        "07" => {
+            y.on(6, 29, "Dia de São Pedro", "Saint Peter's Day")
+        }
+        "08" => {
+            y.on(9, 7, "Dia do Município de Faro", "Municipal Holiday of Faro")
+        }
+        "09" => {
+            y.on(11, 27, "Dia do Município da Guarda", "Municipal Holiday of Guarda")
+        }
+        "10" => {
+            y.on(5, 22, "Dia do Município de Leiria", "Municipal Holiday of Leiria")
+        }
+        "11" | "17" => {
+            y.on(6, 13, "Dia de Santo António", "Saint Anthony's Day")
+        }
+        "12" => {
+            y.on(5, 23, "Dia do Município de Portalegre", "Municipal Holiday of Portalegre")
+        }
+        "14" => {
+            y.on(3, 19, "Dia de São José", "Saint Joseph's Day")
+        }
+        "15" => {
+            y.on(9, 15, "Dia de Bocage", "Bocage Day")
+        }
+        "16" => {
+            y.on(8, 20, "Dia de Nossa Senhora da Agonia", "Feast of Our Lady of Sorrows")
+        }
+        "18" => {
+            y.on(9, 21, "Dia de São Mateus", "Saint Matthew's Day")
+        }
+        "20" => {
+            if y.year >= 1981 {
+                y.pentecost_monday("Dia da Região Autónoma dos Açores", "Day of the Autonomous Region of the Azores")
+            }
+        }
+        "30" => {
+            if y.year >= 1979 {
+                if y.year >= 1989 {
+                    y.on(7, 1, "Dia da Região Autónoma da Madeira e das Comunidades Madeirenses", "Day of the Autonomous Region of Madeira and the Madeiran Communities")
+                } else {
+                    y.on(7, 1, "Dia da Região Autónoma da Madeira", "Day of the Autonomous Region of Madeira")
+                }
+            }
+            if y.year >= 2002 {
+                y.on(12, 26, "Primeira Oitava", "1st Octave")
+            }
+        }
+        _ => {}
+    }
+}

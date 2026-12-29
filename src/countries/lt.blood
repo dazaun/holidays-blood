@@ -1,0 +1,36 @@
+/// Lithuania. The sources for the rules are listed in `holidays/countries/lithuania.py` of the original.
+namespace holidays.lt
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "LT"
+        name: "Lithuania"
+        first_year: 1990
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.on(1, 1, "Naujųjų metų diena", "New Year's Day")
+    y.on(2, 16, "Lietuvos valstybės atkūrimo diena", "Day of Restoration of the State of Lithuania")
+    y.on(3, 11, "Lietuvos nepriklausomybės atkūrimo diena", "Day of Restoration of Independence of Lithuania")
+    y.easter_sunday("Šv. Velykos", "Easter Sunday")
+    y.easter_monday("Antroji šv. Velykų diena", "Easter Monday")
+    y.on(5, 1, "Tarptautinė darbo diena", "International Workers' Day")
+    y.nth(1, .Sun, 5, "Motinos diena", "Mother's Day")
+    y.nth(1, .Sun, 6, "Tėvo diena", "Father's Day")
+    if y.year >= 2003 {
+        y.on(6, 24, "Rasos ir Joninių diena", "Day of Dew and Saint John")
+    }
+    if y.year >= 1991 {
+        y.on(7, 6, "Valstybės (Lietuvos karaliaus Mindaugo karūnavimo) ir Tautiškos giesmės diena", "Statehood Day")
+    }
+    y.on(8, 15, "Žolinė (Švč. Mergelės Marijos ėmimo į dangų diena)", "Assumption Day")
+    y.on(11, 1, "Visų Šventųjų diena", "All Saints' Day")
+    if y.year >= 2020 {
+        y.on(11, 2, "Mirusiųjų atminimo (Vėlinių) diena", "All Souls' Day")
+    }
+    y.on(12, 24, "Kūčių diena", "Christmas Eve")
+    y.on(12, 25, "Šv. Kalėdų pirma diena", "Christmas Day")
+    y.on(12, 26, "Šv. Kalėdų antra diena", "Second Day of Christmas")
+}

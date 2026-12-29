@@ -1,0 +1,49 @@
+/// Croatia. The sources for the rules are listed in `holidays/countries/croatia.py` of the original.
+namespace holidays.hr
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "HR"
+        name: "Croatia"
+        first_year: 1992
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.on(1, 1, "Nova godina", "New Year's Day")
+    if y.year != 2002 {
+        y.on(1, 6, "Bogojavljenje ili Sveta tri kralja", "Epiphany")
+    }
+    if y.year >= 2009 {
+        y.easter_sunday("Uskrs", "Easter Sunday")
+    }
+    y.easter_monday("Uskrsni ponedjeljak", "Easter Monday")
+    if y.year >= 2002 {
+        y.corpus_christi("Tijelovo", "Corpus Christi")
+    }
+    y.on(5, 1, "Praznik rada", "Labor Day")
+    if y.year >= 1996 {
+        if y.between(2002, 2019) {
+            y.on(6, 25, "Dan državnosti", "Statehood Day")
+        } else {
+            y.on(5, 30, "Dan državnosti", "Statehood Day")
+        }
+    }
+    y.on(6, 22, "Dan antifašističke borbe", "Anti-Fascist Struggle Day")
+    if y.year >= 2008 {
+        y.on(8, 5, "Dan pobjede i domovinske zahvalnosti i Dan hrvatskih branitelja", "Victory and Homeland Thanksgiving Day and Croatian Veterans Day")
+    } else {
+        y.on(8, 5, "Dan pobjede i domovinske zahvalnosti", "Victory and Homeland Thanksgiving Day")
+    }
+    y.on(8, 15, "Velika Gospa", "Assumption Day")
+    if y.between(2002, 2019) {
+        y.on(10, 8, "Dan neovisnosti", "Independence Day")
+    }
+    y.on(11, 1, "Svi sveti", "All Saints' Day")
+    if y.year >= 2020 {
+        y.on(11, 18, "Dan sjećanja na žrtve Domovinskog rata i Dan sjećanja na žrtvu Vukovara i Škabrnje", "Remembrance Day")
+    }
+    y.on(12, 25, "Božić", "Christmas Day")
+    y.on(12, 26, "Sveti Stjepan", "Saint Stephen's Day")
+}

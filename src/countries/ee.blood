@@ -1,0 +1,42 @@
+/// Estonia. The sources for the rules are listed in `holidays/countries/estonia.py` of the original.
+namespace holidays.ee
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "EE"
+        name: "Estonia"
+        // Decree on State Holidays and on Amending the Labour Code of the Estonian SSR (09.10.1990).
+        first_year: 1991
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.on(1, 1, "uusaasta", "New Year's Day")
+    y.on(2, 24, "iseseisvuspäev", "Independence Day")
+    if y.year >= 1994 {
+        y.good_friday("suur reede", "Good Friday")
+        y.easter_sunday("ülestõusmispühade 1. püha", "Easter Sunday")
+        y.pentecost("nelipühade 1. püha", "Pentecost")
+    }
+    if y.year >= 1994 {
+        y.on(5, 1, "kevadpüha", "May Day")
+    } else {
+        y.on(5, 1, "töörahva rahvusvahelise solidaarsuse päev", "International Workers' Solidarity Day")
+    }
+    y.on(6, 23, "võidupüha", "Victory Day")
+    y.on(6, 24, "jaanipäev", "Midsummer Day")
+    if y.year >= 1998 {
+        y.on(8, 20, "taasiseseisvumispäev", "Independence Restoration Day")
+    }
+    if y.year <= 1993 {
+        y.on(11, 16, "taassünnipäev", "Day of Declaration of Sovereignty")
+    }
+    // Act amending § 2 of the Holidays and Anniversaries Act
+    // and § 25 of the Working and Rest Hours Act.
+    if y.year >= 2005 {
+        y.on(12, 24, "jõululaupäev", "Christmas Eve")
+    }
+    y.on(12, 25, "esimene jõulupüha", "Christmas Day")
+    y.on(12, 26, "teine jõulupüha", "Second Day of Christmas")
+}

@@ -1,0 +1,120 @@
+/// Germany. The sources for the rules are listed in `holidays/countries/germany.py` of the original.
+namespace holidays.de
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "DE"
+        name: "Germany"
+        // Germany reunification was completed on Oct 3, 1990.
+        first_year: 1991
+        subdivisions: [
+            .{ code: "BB", aliases: ["Brandenburg"] },
+            .{ code: "BE", aliases: ["Berlin"] },
+            .{ code: "BW", aliases: ["Baden-Württemberg"] },
+            .{ code: "BY", aliases: ["Bayern"] },
+            .{ code: "HB", aliases: ["Bremen"] },
+            .{ code: "HE", aliases: ["Hessen"] },
+            .{ code: "HH", aliases: ["Hamburg"] },
+            .{ code: "MV", aliases: ["Mecklenburg-Vorpommern"] },
+            .{ code: "NI", aliases: ["Niedersachsen"] },
+            .{ code: "NW", aliases: ["Nordrhein-Westfalen"] },
+            .{ code: "RP", aliases: ["Rheinland-Pfalz"] },
+            .{ code: "SH", aliases: ["Schleswig-Holstein"] },
+            .{ code: "SL", aliases: ["Saarland"] },
+            .{ code: "SN", aliases: ["Sachsen"] },
+            .{ code: "ST", aliases: ["Sachsen-Anhalt"] },
+            .{ code: "TH", aliases: ["Thüringen"] },
+            .{ code: "Augsburg" },
+        ]
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.on(1, 1, "Neujahr", "New Year's Day")
+    y.good_friday("Karfreitag", "Good Friday")
+    y.easter_monday("Ostermontag", "Easter Monday")
+    y.on(5, 1, "Erster Mai", "Labor Day")
+    y.ascension_day("Christi Himmelfahrt", "Ascension Day")
+    y.pentecost_monday("Pfingstmontag", "Pentecost Monday")
+    y.on(10, 3, "Tag der Deutschen Einheit", "German Unity Day")
+    if y.year <= 1994 {
+        y.weekday_until(.Wed, 11, 22, "Buß- und Bettag", "Repentance and Prayer Day")
+    }
+    y.on(12, 25, "Erster Weihnachtstag", "Christmas Day")
+    y.on(12, 26, "Zweiter Weihnachtstag", "Second Day of Christmas")
+    y.once(2017, 10, 31, "Reformationstag", "Reformation Day")
+    subdivision_rules(mut y)
+}
+
+priv fn subdivision_rules(mut y: holidays.Year) {
+    match y.subdivision {
+        "BB" => {
+            y.easter_sunday("Ostersonntag", "Easter Sunday")
+            y.pentecost("Pfingstsonntag", "Pentecost")
+            y.on(10, 31, "Reformationstag", "Reformation Day")
+        }
+        "BE" => {
+            if y.year >= 2019 {
+                y.on(3, 8, "Frauentag", "Women's Day")
+            }
+            // 75th anniversary of the liberation from Nazism and
+            // the end of the Second World War in Europe.
+            y.once(2020, 5, 8, "75. Jahrestag der Befreiung vom Nationalsozialismus und der Beendigung des Zweiten Weltkriegs in Europa", "75th anniversary of the liberation from Nazism and the end of the Second World War in Europe")
+            // 80th anniversary of the liberation from Nazism and
+            // the end of the Second World War in Europe.
+            y.once(2025, 5, 8, "80. Jahrestag der Befreiung vom Nationalsozialismus und der Beendigung des Zweiten Weltkriegs in Europa", "80th anniversary of the liberation from Nazism and the end of the Second World War in Europe")
+            y.once(2028, 6, 17, "75. Jahrestag des Aufstandes vom 17. Juni 1953", "75th anniversary of the East German uprising of 1953")
+        }
+        "BW" | "BY" | "Augsburg" => {
+            y.on(1, 6, "Heilige Drei Könige", "Epiphany")
+            y.corpus_christi("Fronleichnam", "Corpus Christi")
+            y.on(11, 1, "Allerheiligen", "All Saints' Day")
+            // The city of Augsburg has the days of Bavaria and two more.
+            if y.subdivision == "Augsburg" {
+                y.on(8, 8, "Augsburger Hohes Friedensfest", "Augsburg Peace Festival")
+                y.on(8, 15, "Mariä Himmelfahrt", "Assumption Day")
+            }
+        }
+        "HB" | "HH" | "NI" | "SH" => {
+            if y.year >= 2018 {
+                y.on(10, 31, "Reformationstag", "Reformation Day")
+            }
+        }
+        "HE" => {
+            y.corpus_christi("Fronleichnam", "Corpus Christi")
+        }
+        "MV" => {
+            if y.year >= 2023 {
+                y.on(3, 8, "Frauentag", "Women's Day")
+            }
+            y.on(10, 31, "Reformationstag", "Reformation Day")
+        }
+        "NW" | "RP" => {
+            y.corpus_christi("Fronleichnam", "Corpus Christi")
+            y.on(11, 1, "Allerheiligen", "All Saints' Day")
+        }
+        "SL" => {
+            y.corpus_christi("Fronleichnam", "Corpus Christi")
+            y.on(8, 15, "Mariä Himmelfahrt", "Assumption Day")
+            y.on(11, 1, "Allerheiligen", "All Saints' Day")
+        }
+        "SN" => {
+            y.on(10, 31, "Reformationstag", "Reformation Day")
+            if y.year >= 1995 {
+                y.weekday_until(.Wed, 11, 22, "Buß- und Bettag", "Repentance and Prayer Day")
+            }
+        }
+        "ST" => {
+            y.on(1, 6, "Heilige Drei Könige", "Epiphany")
+            y.on(10, 31, "Reformationstag", "Reformation Day")
+        }
+        "TH" => {
+            if y.year >= 2019 {
+                y.on(9, 20, "Weltkindertag", "World Children's Day")
+            }
+            y.on(10, 31, "Reformationstag", "Reformation Day")
+        }
+        _ => {}
+    }
+}

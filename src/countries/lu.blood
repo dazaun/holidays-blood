@@ -1,0 +1,27 @@
+/// Luxembourg. The sources for the rules are listed in `holidays/countries/luxembourg.py` of the original.
+namespace holidays.lu
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "LU"
+        name: "Luxembourg"
+        first_year: 1901
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.on(1, 1, "Neijoerschdag", "New Year's Day")
+    y.easter_monday("Ouschterméindeg", "Easter Monday")
+    y.on(5, 1, "Dag vun der Aarbecht", "Labor Day")
+    if y.year >= 2019 {
+        y.on(5, 9, "Europadag", "Europe Day")
+    }
+    y.ascension_day("Christi Himmelfaart", "Ascension Day")
+    y.pentecost_monday("Péngschtméindeg", "Pentecost Monday")
+    y.on(6, 23, "Nationalfeierdag", "National Day")
+    y.on(8, 15, "Léiffrawëschdag", "Assumption Day")
+    y.on(11, 1, "Allerhellgen", "All Saints' Day")
+    y.on(12, 25, "Chrëschtdag", "Christmas Day")
+    y.on(12, 26, "Stiefesdag", "Saint Stephen's Day")
+}

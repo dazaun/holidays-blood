@@ -1,0 +1,615 @@
+/// Italy. The sources for the rules are listed in `holidays/countries/italy.py` of the original.
+namespace holidays.it
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "IT"
+        name: "Italy"
+        // Royal Decree 5342 of Oct 17, 1869.
+        first_year: 1870
+        subdivisions: [
+            .{ code: "AG", aliases: ["Agrigento"] },
+            .{ code: "AL", aliases: ["Alessandria"] },
+            .{ code: "AN", aliases: ["Ancona"] },
+            .{ code: "AO", aliases: ["Aosta"] },
+            .{ code: "AP", aliases: ["Ascoli Piceno"] },
+            .{ code: "AQ", aliases: ["L'Aquila"] },
+            .{ code: "AR", aliases: ["Arezzo"] },
+            .{ code: "AT", aliases: ["Asti"] },
+            .{ code: "AV", aliases: ["Avellino"] },
+            .{ code: "BA", aliases: ["Bari"] },
+            .{ code: "BG", aliases: ["Bergamo"] },
+            .{ code: "BI", aliases: ["Biella"] },
+            .{ code: "BL", aliases: ["Belluno"] },
+            .{ code: "BN", aliases: ["Benevento"] },
+            .{ code: "BO", aliases: ["Bologna"] },
+            .{ code: "BR", aliases: ["Brindisi"] },
+            .{ code: "BS", aliases: ["Brescia"] },
+            .{ code: "BT", aliases: ["Barletta-Andria-Trani"] },
+            .{ code: "BZ", aliases: ["Bolzano"] },
+            .{ code: "CA", aliases: ["Cagliari"] },
+            .{ code: "CB", aliases: ["Campobasso"] },
+            .{ code: "CE", aliases: ["Caserta"] },
+            .{ code: "CH", aliases: ["Chieti"] },
+            .{ code: "CL", aliases: ["Caltanissetta"] },
+            .{ code: "CN", aliases: ["Cuneo"] },
+            .{ code: "CO", aliases: ["Como"] },
+            .{ code: "CR", aliases: ["Cremona"] },
+            .{ code: "CS", aliases: ["Cosenza"] },
+            .{ code: "CT", aliases: ["Catania"] },
+            .{ code: "CZ", aliases: ["Catanzaro"] },
+            .{ code: "EN", aliases: ["Enna"] },
+            .{ code: "FC", aliases: ["Forli-Cesena", "Forlì-Cesena"] },
+            .{ code: "FE", aliases: ["Ferrara"] },
+            .{ code: "FG", aliases: ["Foggia"] },
+            .{ code: "FI", aliases: ["Firenze"] },
+            .{ code: "FM", aliases: ["Fermo"] },
+            .{ code: "FR", aliases: ["Frosinone"] },
+            .{ code: "GE", aliases: ["Genova"] },
+            .{ code: "GO", aliases: ["Gorizia"] },
+            .{ code: "GR", aliases: ["Grosseto"] },
+            .{ code: "IM", aliases: ["Imperia"] },
+            .{ code: "IS", aliases: ["Isernia"] },
+            .{ code: "KR", aliases: ["Crotone"] },
+            .{ code: "LC", aliases: ["Lecco"] },
+            .{ code: "LE", aliases: ["Lecce"] },
+            .{ code: "LI", aliases: ["Livorno"] },
+            .{ code: "LO", aliases: ["Lodi"] },
+            .{ code: "LT", aliases: ["Latina"] },
+            .{ code: "LU", aliases: ["Lucca"] },
+            .{ code: "MB", aliases: ["Monza e Brianza"] },
+            .{ code: "MC", aliases: ["Macerata"] },
+            .{ code: "ME", aliases: ["Messina"] },
+            .{ code: "MI", aliases: ["Milano"] },
+            .{ code: "MN", aliases: ["Mantova"] },
+            .{ code: "MO", aliases: ["Modena"] },
+            .{ code: "MS", aliases: ["Massa-Carrara"] },
+            .{ code: "MT", aliases: ["Matera"] },
+            .{ code: "NA", aliases: ["Napoli"] },
+            .{ code: "NO", aliases: ["Novara"] },
+            .{ code: "NU", aliases: ["Nuoro"] },
+            .{ code: "OR", aliases: ["Oristano"] },
+            .{ code: "PA", aliases: ["Palermo"] },
+            .{ code: "PC", aliases: ["Piacenza"] },
+            .{ code: "PD", aliases: ["Padova"] },
+            .{ code: "PE", aliases: ["Pescara"] },
+            .{ code: "PG", aliases: ["Perugia"] },
+            .{ code: "PI", aliases: ["Pisa"] },
+            .{ code: "PN", aliases: ["Pordenone"] },
+            .{ code: "PO", aliases: ["Prato"] },
+            .{ code: "PR", aliases: ["Parma"] },
+            .{ code: "PT", aliases: ["Pistoia"] },
+            .{ code: "PU", aliases: ["Pesaro e Urbino"] },
+            .{ code: "PV", aliases: ["Pavia"] },
+            .{ code: "PZ", aliases: ["Potenza"] },
+            .{ code: "RA", aliases: ["Ravenna"] },
+            .{ code: "RC", aliases: ["Reggio Calabria"] },
+            .{ code: "RE", aliases: ["Reggio Emilia"] },
+            .{ code: "RG", aliases: ["Ragusa"] },
+            .{ code: "RI", aliases: ["Rieti"] },
+            .{ code: "RM", aliases: ["Roma"] },
+            .{ code: "RN", aliases: ["Rimini"] },
+            .{ code: "RO", aliases: ["Rovigo"] },
+            .{ code: "SA", aliases: ["Salerno"] },
+            .{ code: "SI", aliases: ["Siena"] },
+            .{ code: "SO", aliases: ["Sondrio"] },
+            .{ code: "SP", aliases: ["La Spezia"] },
+            .{ code: "SR", aliases: ["Siracusa"] },
+            .{ code: "SS", aliases: ["Sassari"] },
+            .{ code: "SU", aliases: ["Sud Sardegna"] },
+            .{ code: "SV", aliases: ["Savona"] },
+            .{ code: "TA", aliases: ["Taranto"] },
+            .{ code: "TE", aliases: ["Teramo"] },
+            .{ code: "TN", aliases: ["Trento"] },
+            .{ code: "TO", aliases: ["Torino"] },
+            .{ code: "TP", aliases: ["Trapani"] },
+            .{ code: "TR", aliases: ["Terni"] },
+            .{ code: "TS", aliases: ["Trieste"] },
+            .{ code: "TV", aliases: ["Treviso"] },
+            .{ code: "UD", aliases: ["Udine"] },
+            .{ code: "VA", aliases: ["Varese"] },
+            .{ code: "VB", aliases: ["Verbano-Cusio-Ossola"] },
+            .{ code: "VC", aliases: ["Vercelli"] },
+            .{ code: "VE", aliases: ["Venezia"] },
+            .{ code: "VI", aliases: ["Vicenza"] },
+            .{ code: "VR", aliases: ["Verona"] },
+            .{ code: "VT", aliases: ["Viterbo"] },
+            .{ code: "VV", aliases: ["Vibo Valentia"] },
+            .{ code: "Andria" },
+            .{ code: "Barletta" },
+            .{ code: "Cesena" },
+            .{ code: "Forli", aliases: ["Forlì"] },
+            .{ code: "Pesaro" },
+            .{ code: "Trani" },
+            .{ code: "Urbino" },
+        ]
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    // Established by Law 1968 of June 23, 1874.
+    if y.year >= 1875 {
+        y.on(1, 1, "Capodanno", "New Year's Day")
+    }
+    // Established by Royal Decree 5342 of Oct 17, 1869.
+    // Abolished by Law 54 of Mar 5, 1977.
+    // Restored by Presidential Decree 792 of Dec 28, 1985.
+    if y.year <= 1977 || y.year >= 1986 {
+        y.on(1, 6, "Epifania", "Epiphany")
+    }
+    // Established by Law 2765 of Dec 6, 1928.
+    // Abolished by Law 54 of Mar 5, 1977.
+    if y.between(1929, 1976) {
+        y.on(3, 19, "San Giuseppe", "Saint Joseph's Day")
+    }
+    // Technically established by Royal Decree 5342 of Oct 17, 1869.
+    // All and Every Sundays (this includes Easter Sunday) are public holidays.
+    y.easter_sunday("Pasqua", "Easter Sunday")
+    // Established by Law 260 of May 27, 1949.
+    if y.year >= 1950 {
+        y.easter_monday("Lunedì dell'Angelo", "Easter Monday")
+    }
+    // Established by Royal Decree-Law 833 of Apr 19, 1923.
+    // Suspended by Royal Decree-Law 781 of Jul 24, 1941.
+    if y.between(1923, 1941) {
+        y.on(4, 21, "Natale di Roma", "Foundation of Rome")
+    }
+    // Established by Legislative Decree 185 of Apr 22, 1946.
+    // Confirmed by Law 260 of May 27, 1949.
+    if y.year >= 1946 {
+        y.on(4, 25, "Anniversario della Liberazione", "Liberation Day")
+        y.on(5, 1, "Festa del Lavoro", "Labor Day")
+    }
+    // Established by Legislative Decree 185 of Apr 22, 1946.
+    // Abolished by Law 260 of May 27, 1949.
+    if y.between(1946, 1949) {
+        y.on(5, 8, "Anniversario della Vittoria in Europa", "Anniversary of Victory in Europe")
+    }
+    // Established by Law 661 of May 5, 1939.
+    // Suspended by Royal Decree-Law 781 of Jul 24, 1941.
+    if y.between(1939, 1941) {
+        y.on(5, 9, "Anniversario della fondazione dell'Impero", "Anniversary of the founding of the Empire")
+    }
+    // 1947 - Legislative Decree 387 of May 28, 1947.
+    // 1948 - Decree of May 19, 1948 (?).
+    // Established by Law 260 of May 27, 1949.
+    // Made movable by Law 54 of Mar 5, 1977.
+    // Made fixed by Law 336 of Nov 20, 2000.
+    if y.year >= 1947 {
+        if y.between(1977, 2000) {
+            y.nth(1, .Sun, 6, "Festa della Repubblica", "Republic Day")
+        } else {
+            y.on(6, 2, "Festa della Repubblica", "Republic Day")
+        }
+    }
+    // Established by Royal Decree 5342 of Oct 17, 1869.
+    // Abolished by Law 54 of Mar 5, 1977.
+    if y.year <= 1976 {
+        y.ascension_day("Ascensione", "Ascension Day")
+    }
+    // Established by Royal Decree 5342 of Oct 17, 1869.
+    // Abolished by Royal Decree 1027 of Aug 4, 1913.
+    // Restored by Royal Decree-Law 2859 of Dec 30, 1923.
+    // Abolished by Law 54 of Mar 5, 1977.
+    if y.year <= 1913 || y.between(1924, 1976) {
+        y.on(6, 29, "Santi Apostoli Pietro e Paolo", "Saints Peter and Paul")
+        y.corpus_christi("Corpus Domini", "Corpus Christi")
+    }
+    // Established by Royal Decree 5342 of Oct 17, 1869.
+    y.on(8, 15, "Assunzione della Beata Vergine Maria", "Assumption Of Mary Day")
+    // Established by Royal Decree 5342 of Oct 17, 1869.
+    // Abolished by Royal Decree 1027 of Aug 4, 1913.
+    if y.year <= 1912 {
+        y.on(9, 8, "Natività della Beata Vergine Maria", "Nativity of Mary")
+    }
+    // Established by Law 401 of Jul 19, 1895.
+    // Abolished by Law 1726 of Dec 27, 1930.
+    if y.between(1895, 1930) {
+        y.on(9, 20, "Anniversario della Presa di Roma", "Anniversary of the capture of Rome")
+    }
+    // Established by Law 151 of Oct 8, 2025.
+    if y.year >= 2026 {
+        y.on(10, 4, "Festa nazionale di San Francesco d'Assisi, patrono d'Italia", "Saint Francis of Assisi, Patron Saint of Italy")
+    }
+    // Established by Royal Decree-Law 1779 of Oct 21, 1926.
+    // Date shifted in 1927 by Royal Decree-Law 1922 of Oct 23, 1927.
+    // Date changed in 1929 by Royal Decree-Law 1827 of Oct 13, 1929.
+    // Suspended by Royal Decree-Law 781 of Jul 24, 1941.
+    if y.between(1926, 1940) {
+        let day: std.time.Day = match y.year {
+            1927 => 30
+            1929 => 27
+            _ => 28
+        }
+        y.on(10, day, "Anniversario della Marcia su Roma", "Anniversary of the March on Rome")
+    }
+    // Established by Royal Decree 5342 of Oct 17, 1869.
+    y.on(11, 1, "Ognissanti", "All Saints' Day")
+    // Established by Royal Decree-Law 1354 of Oct 23, 1922.
+    // Date shifted in 1927 by Royal Decree-Law 1922 of Oct 23, 1927.
+    // Date changed in 1929 by Royal Decree-Law 1827 of Oct 13, 1929.
+    // Suspended by Royal Decree-Law 781 of Jul 24, 1941.
+    // Restored by Legislative Decree 185 of Apr 22, 1946.
+    // Renamed by Law 260 of May 27, 1949.
+    // Made movable by Law 54 of Mar 5, 1977.
+    if y.year >= 1977 {
+        y.nth(1, .Sun, 11, "Giorno dell'unità nazionale", "National Unity Day")
+    } else if y.year >= 1950 {
+        y.on(11, 4, "Giorno dell'unità nazionale", "National Unity Day")
+    } else if y.between(1922, 1940) || y.year >= 1946 {
+        let day: std.time.Day = match y.year {
+            1927 => 6
+            1929 => 3
+            _ => 4
+        }
+        y.on(11, day, "Anniversario della Vittoria", "Victory Day")
+    }
+    // Established by Royal Decree 5342 of Oct 17, 1869.
+    // Abolished by Royal Decree 1027 of Aug 4, 1913.
+    // Restored by Royal Decree-Law 2859 of Dec 30, 1923.
+    if y.year <= 1912 || y.year >= 1924 {
+        y.on(12, 8, "Immacolata Concezione", "Immaculate Conception")
+    }
+    // Established by Royal Decree 5342 of Oct 17, 1869.
+    y.on(12, 25, "Natale", "Christmas Day")
+    // Established by Law 260 of May 27, 1949.
+    if y.year >= 1949 {
+        y.on(12, 26, "Santo Stefano", "Saint Stephen's Day")
+    }
+    y.once(1907, 7, 4, "Centenario della nascita del generale Giuseppe Garibaldi", "100th anniversary of the birth of General Giuseppe Garibaldi")
+    y.once(1910, 8, 10, "Centenario della nascita di Camillo Cavour", "100th anniversary of the birth of Camillo Cavour")
+    y.once(1911, 3, 17, "Anniversario dell'Unità d'Italia", "Anniversary of the Unification of Italy")
+    y.once(1920, 3, 14, "Centenario della nascita del Vittorio Emanuele II", "100th anniversary of the birth of Victor Emmanuel II")
+    y.once(1921, 9, 14, "Celebrazione del sesto centenario dantesco", "Celebration of 600th anniversary of the death of Dante")
+    y.once(1926, 10, 4, "Anniversario del VII centenario della morte di San Francesco di Assisi", "700th anniversary of the death of Saint Francis of Assisi")
+    y.once(1938, 5, 3, "Festa Nazionale", "National Holiday")
+    y.once(1946, 6, 11, "Giorno Festivo", "Public Holiday")
+    y.once(1961, 3, 17, "Anniversario dell'Unità d'Italia", "Anniversary of the Unification of Italy")
+    y.once(2011, 3, 17, "Anniversario dell'Unità d'Italia", "Anniversary of the Unification of Italy")
+    // The municipal festivals of the patron saint (Festa del santo patrono).
+    // Established by Royal Decree 5342 of Oct 17, 1869.
+    // Abolished by Royal Decree 1027 of Aug 4, 1913.
+    // Restored by Law 260 of May 27, 1949.
+    if y.year <= 1913 || y.year >= 1950 { subdivision_rules(mut y) }
+}
+
+priv fn subdivision_rules(mut y: holidays.Year) {
+    match y.subdivision {
+        "AG" => {
+            y.on(2, 25, "San Gerlando", "Saint Gerland's Day")
+        }
+        "AL" => {
+            y.on(11, 10, "San Baudolino", "Saint Baudolino's Day")
+        }
+        "AN" => {
+            y.on(5, 4, "San Ciriaco", "Saint Cyriacus's Day")
+        }
+        "AO" => {
+            y.on(9, 7, "San Grato", "Saint Grat's Day")
+        }
+        "AP" => {
+            y.on(8, 5, "Sant'Emidio", "Saint Emidius's Day")
+        }
+        "AQ" => {
+            y.on(6, 10, "San Massimo d'Aveia", "Saint Maximus of Aveia's Day")
+        }
+        "AR" => {
+            y.on(8, 7, "San Donato d'Arezzo", "Saint Donatus of Arezzo's Day")
+        }
+        "AT" => {
+            y.nth(1, .Tue, 5, "San Secondo di Asti", "Saint Secundus of Asti's Day")
+        }
+        "AV" => {
+            y.on(2, 14, "San Modestino", "Saint Modestinus's Day")
+        }
+        "BA" | "LC" | "SS" => {
+            y.on(12, 6, "San Nicola", "Saint Nicholas's Day")
+        }
+        "BG" => {
+            y.on(8, 26, "Sant'Alessandro di Bergamo", "Saint Alexander of Bergamo's Day")
+        }
+        "BI" | "PO" => {
+            y.on(12, 26, "Santo Stefano", "Saint Stephen's Day")
+        }
+        "BL" => {
+            y.on(11, 11, "San Martino", "Saint Martin's Day")
+        }
+        "BN" => {
+            y.on(8, 24, "San Bartolomeo apostolo", "Saint Bartholomew's Day")
+        }
+        "BO" => {
+            y.on(10, 4, "San Petronio", "Saint Petronius's Day")
+        }
+        "BR" => {
+            y.nth(1, .Sun, 9, "San Teodoro d'Amasea e San Lorenzo da Brindisi", "Saint Theodore of Amasea and Saint Lawrence of Brindisi's Day")
+        }
+        "BS" => {
+            y.on(2, 15, "Santi Faustino e Giovita", "Saints Faustinus and Jovita's Day")
+        }
+        "BT" => {
+            // Trani province holiday.
+            y.on(5, 3, "San Nicola Pellegrino", "Saint Nicholas the Pilgrim's Day")
+            // Andria province holiday.
+            y.nth(3, .Sun, 9, "San Riccardo di Andria", "Saint Richard of Andria's Day")
+            // Barletta province holiday.
+            y.on(12, 30, "San Ruggero", "Saint Roger's Day")
+        }
+        "BZ" => {
+            // Province Law 36 of Oct 16, 1992.
+            if y.year >= 1993 {
+                y.pentecost_monday("Lunedì di Pentecoste", "Pentecost Monday")
+            }
+        }
+        "CA" => {
+            y.on(10, 30, "San Saturnino di Cagliari", "Saint Saturninus of Cagliari's Day")
+        }
+        "CB" | "FE" | "RC" => {
+            y.on(4, 23, "San Giorgio", "Saint George's Day")
+        }
+        "CE" => {
+            y.on(1, 20, "San Sebastiano", "Saint Sebastian's Day")
+        }
+        "CH" => {
+            y.on(5, 11, "San Giustino di Chieti", "Saint Justin of Chieti's Day")
+        }
+        "CL" | "CN" => {
+            y.on(9, 29, "San Michele Arcangelo", "Saint Michael the Archangel's Day")
+        }
+        "CO" => {
+            y.on(8, 31, "Sant'Abbondio", "Saint Abbondius's Day")
+        }
+        "CR" => {
+            y.on(11, 13, "Sant'Omobono", "Saint Homobonus's Day")
+        }
+        "CS" => {
+            y.on(2, 12, "Madonna del Pilerio", "Our Lady of the Pilerio")
+        }
+        "CT" => {
+            y.on(2, 5, "Sant'Agata", "Saint Agatha's Day")
+        }
+        "CZ" => {
+            y.on(7, 16, "San Vitaliano", "Saint Vitalian's Day")
+        }
+        "EN" => {
+            y.on(7, 2, "Madonna della Visitazione", "Visitation of Mary Day")
+        }
+        "FC" => {
+            // Forlì province holiday.
+            y.on(2, 4, "Madonna del Fuoco", "Our Lady of the Fire")
+            // Cesena province holiday.
+            y.on(6, 24, "San Giovanni Battista", "Saint John's Day")
+        }
+        "FG" => {
+            y.on(3, 22, "Madonna dei Sette Veli", "Our Lady of the Seven Veils")
+        }
+        "FI" | "GE" | "MB" | "TO" | "Cesena" => {
+            y.on(6, 24, "San Giovanni Battista", "Saint John's Day")
+        }
+        "FM" => {
+            y.on(8, 15, "Maria Santissima Assunta", "Assumption Day")
+            y.on(8, 16, "Maria Santissima Assunta", "Assumption Day")
+        }
+        "FR" => {
+            y.on(6, 20, "San Silverio", "Saint Silverius's Day")
+        }
+        "GO" => {
+            y.on(3, 16, "Santi Ilario e Taziano", "Saints Hilary and Tatian's Day")
+        }
+        "GR" => {
+            y.on(8, 10, "San Lorenzo", "Saint Lawrence's Day")
+        }
+        "IM" => {
+            y.on(11, 26, "San Leonardo da Porto Maurizio", "Saint Leonard of Porto Maurizio's Day")
+        }
+        "IS" => {
+            y.on(5, 19, "San Pietro Celestino", "Saint Peter Celestine's Day")
+        }
+        "KR" => {
+            y.on(10, 9, "San Dionigi", "Saint Dionysius's Day")
+        }
+        "LE" => {
+            y.on(8, 26, "Sant'Oronzo", "Saint Orontius's Day")
+        }
+        "LI" => {
+            y.on(5, 22, "Santa Giulia", "Saint Julia's Day")
+        }
+        "LO" => {
+            y.on(1, 19, "San Bassiano", "Saint Bassianus's Day")
+        }
+        "LT" => {
+            y.on(4, 25, "San Marco Evangelista", "Saint Mark's Day")
+            y.on(7, 6, "Santa Maria Goretti", "Saint Maria Goretti's Day")
+        }
+        "LU" => {
+            y.on(7, 12, "San Paolino di Lucca", "Saint Paulinus of Lucca's Day")
+        }
+        "MC" => {
+            y.on(8, 31, "San Giuliano l'ospitaliere", "Saint Julian the Hospitaller's Day")
+        }
+        "ME" => {
+            y.on(6, 3, "Madonna della Lettera", "Our Lady of the Letter")
+        }
+        "MI" => {
+            y.on(12, 7, "Sant'Ambrogio", "Saint Ambrose's Day")
+        }
+        "MN" => {
+            y.on(3, 18, "Sant'Anselmo da Baggio", "Saint Anselm of Baggio's Day")
+        }
+        "MO" => {
+            y.on(1, 31, "San Geminiano", "Saint Geminianus's Day")
+        }
+        "MS" => {
+            y.on(10, 4, "San Francesco d'Assisi", "Saint Francis of Assisi's Day")
+        }
+        "MT" => {
+            y.on(7, 2, "Madonna della Bruna", "Our Lady of the Bruna")
+        }
+        "NA" => {
+            y.on(9, 19, "San Gennaro", "Saint Januarius's Day")
+        }
+        "NO" => {
+            y.on(1, 22, "San Gaudenzio", "Saint Gaudentius's Day")
+        }
+        "NU" => {
+            y.on(8, 5, "Nostra Signora della Neve", "Our Lady of the Snows")
+        }
+        "OR" => {
+            y.on(2, 13, "Sant'Archelao", "Saint Archelaus's Day")
+        }
+        "PA" => {
+            y.on(7, 15, "Santa Rosalia", "Saint Rosalia's Day")
+        }
+        "PC" => {
+            y.on(7, 4, "Sant'Antonino di Piacenza", "Saint Antoninus of Piacenza's Day")
+        }
+        "PD" => {
+            y.on(6, 13, "Sant'Antonio di Padova", "Saint Anthony of Padua's Day")
+        }
+        "PE" => {
+            y.on(10, 10, "San Cetteo", "Saint Cetteus's Day")
+        }
+        "PG" => {
+            y.on(8, 11, "Santa Chiara d'Assisi", "Saint Clare of Assisi's Day")
+            y.on(10, 4, "San Francesco d'Assisi", "Saint Francis of Assisi's Day")
+        }
+        "PI" => {
+            y.on(6, 17, "San Ranieri", "Saint Ranieri's Day")
+        }
+        "PN" => {
+            y.on(4, 25, "San Marco Evangelista", "Saint Mark's Day")
+            y.on(9, 8, "Madonna delle Grazie", "Our Lady of Graces")
+        }
+        "PR" => {
+            y.on(1, 13, "Sant'Ilario di Poitiers", "Saint Hilary of Poitiers's Day")
+        }
+        "PT" => {
+            y.on(7, 25, "San Jacopo", "Saint James's Day")
+        }
+        "PU" => {
+            // Urbino province holiday.
+            y.on(6, 1, "San Crescentino", "Saint Crescentinus's Day")
+            // Pesaro province holiday.
+            y.on(9, 24, "San Terenzio di Pesaro", "Saint Terentius of Pesaro's Day")
+        }
+        "PV" => {
+            y.on(12, 9, "San Siro", "Saint Syrus's Day")
+        }
+        "PZ" => {
+            y.on(5, 30, "San Gerardo di Potenza", "Saint Gerard of Potenza's Day")
+        }
+        "RA" => {
+            y.on(7, 23, "Sant'Apollinare", "Saint Apollinaris's Day")
+        }
+        "RE" => {
+            y.on(11, 24, "San Prospero Vescovo", "Saint Prosper of Reggio's Day")
+        }
+        "RG" => {
+            y.on(4, 23, "San Giorgio Martire", "Saint George's Day")
+            y.on(8, 29, "San Giovanni Battista", "Saint John's Day")
+        }
+        "RI" => {
+            y.on(12, 4, "Santa Barbara", "Saint Barbara's Day")
+        }
+        "RM" => {
+            y.on(6, 29, "Santi Pietro e Paolo", "Saints Peter and Paul's Day")
+        }
+        "RN" => {
+            y.on(10, 14, "San Gaudenzio", "Saint Gaudentius's Day")
+        }
+        "RO" => {
+            y.on(11, 26, "San Bellino", "Saint Bellinus's Day")
+        }
+        "SA" => {
+            y.on(9, 21, "San Matteo Evangelista", "Saint Matthew's Day")
+        }
+        "SI" => {
+            y.on(12, 1, "Sant'Ansano", "Saint Ansanus's Day")
+        }
+        "SO" => {
+            y.on(6, 19, "San Gervasio e San Protasio", "Saints Gervasius and Protasius's Day")
+        }
+        "SP" => {
+            y.on(3, 19, "San Giuseppe", "Saint Joseph's Day")
+        }
+        "SR" => {
+            y.on(12, 13, "Santa Lucia", "Saint Lucy's Day")
+        }
+        "SU" => {
+            // Carbonia province holiday.
+            y.add(std.time.add_days(y.nth_date(2, .Sun, 5), 4), "San Ponziano", "Saint Pontian's Day")
+        }
+        "SV" => {
+            y.on(3, 18, "Nostra Signora della Misericordia", "Our Lady of Mercy")
+        }
+        "TA" => {
+            y.on(5, 10, "San Cataldo", "Saint Catald's Day")
+        }
+        "TE" => {
+            y.on(12, 19, "San Berardo da Pagliara", "Saint Berardo's Day")
+        }
+        "TN" => {
+            y.on(6, 26, "San Vigilio", "Saint Vigilius's Day")
+        }
+        "TP" => {
+            y.on(8, 7, "Sant'Alberto degli Abati", "Saint Albert of Trapani's Day")
+        }
+        "TR" => {
+            y.on(2, 14, "San Valentino", "Saint Valentine's Day")
+        }
+        "TS" => {
+            y.on(11, 3, "San Giusto", "Saint Justus's Day")
+        }
+        "TV" => {
+            y.on(4, 27, "San Liberale", "Saint Liberal's Day")
+        }
+        "UD" => {
+            y.on(7, 12, "Santi Ermacora e Fortunato", "Saints Hermagoras and Fortunatus's Day")
+        }
+        "VA" => {
+            y.on(5, 8, "San Vittore il Moro", "Saint Victor the Moor's Day")
+        }
+        "VB" => {
+            // Verbania province holiday.
+            y.on(5, 8, "San Vittore il Moro", "Saint Victor the Moor's Day")
+        }
+        "VC" => {
+            y.on(8, 1, "Sant'Eusebio di Vercelli", "Saint Eusebius of Vercelli's Day")
+        }
+        "VE" => {
+            y.on(4, 25, "San Marco Evangelista", "Saint Mark's Day")
+            y.on(11, 21, "Madonna della Salute", "Our Lady of Health")
+        }
+        "VI" => {
+            y.on(9, 8, "Madonna di Monte Berico", "Our Lady of Monte Berico")
+        }
+        "VR" => {
+            y.on(5, 21, "San Zeno", "Saint Zeno's Day")
+        }
+        "VT" => {
+            y.on(9, 4, "Santa Rosa da Viterbo", "Saint Rose of Viterbo's Day")
+        }
+        "VV" => {
+            y.on(3, 1, "San Leoluca", "Saint Leoluca's Day")
+        }
+        "Andria" => {
+            y.nth(3, .Sun, 9, "San Riccardo di Andria", "Saint Richard of Andria's Day")
+        }
+        "Barletta" => {
+            y.on(12, 30, "San Ruggero", "Saint Roger's Day")
+        }
+        "Forli" => {
+            y.on(2, 4, "Madonna del Fuoco", "Our Lady of the Fire")
+        }
+        "Pesaro" => {
+            y.on(9, 24, "San Terenzio di Pesaro", "Saint Terentius of Pesaro's Day")
+        }
+        "Trani" => {
+            y.on(5, 3, "San Nicola Pellegrino", "Saint Nicholas the Pilgrim's Day")
+        }
+        "Urbino" => {
+            y.on(6, 1, "San Crescentino", "Saint Crescentinus's Day")
+        }
+        _ => {}
+    }
+}

@@ -1,0 +1,109 @@
+/// United Kingdom. The sources for the rules are listed in `holidays/countries/united_kingdom.py` of the original.
+namespace holidays.gb
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "GB"
+        name: "United Kingdom"
+        // Bank Holidays Act 1871.
+        first_year: 1872
+        subdivisions: [
+            .{ code: "ENG", aliases: ["England"] },
+            .{ code: "NIR", aliases: ["Northern Ireland"] },
+            .{ code: "SCT", aliases: ["Scotland"] },
+            .{ code: "WLS", aliases: ["Wales"] },
+        ]
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.label_observed("%s (observed)")
+    // Bank Holidays Extension Act 1875.
+    y.observe_since(1875)
+    y.good_friday("Good Friday")
+    if y.year >= 1978 {
+        // Moved to the anniversary of the end of the war in Europe.
+        if y.year is 1995 | 2020 {
+            y.on(5, 8, "May Day")
+        } else {
+            y.nth(1, .Mon, 5, "May Day")
+        }
+    }
+    if y.year >= 1971 {
+        match y.year {
+            // Moved next to the jubilees of Elizabeth II.
+            2002 | 2012 => y.on(6, 4, "Spring Bank Holiday")
+            2022 => y.on(6, 2, "Spring Bank Holiday")
+            _ => y.nth(-1, .Mon, 5, "Spring Bank Holiday")
+        }
+    }
+    y.once(1977, 6, 7, "Silver Jubilee of Elizabeth II")
+    y.once(1981, 7, 29, "Wedding of Charles and Diana")
+    y.once(1999, 12, 31, "Millennium Celebrations")
+    y.once(2002, 6, 3, "Golden Jubilee of Elizabeth II")
+    y.once(2011, 4, 29, "Wedding of William and Catherine")
+    y.once(2012, 6, 5, "Diamond Jubilee of Elizabeth II")
+    y.once(2022, 6, 3, "Platinum Jubilee of Elizabeth II")
+    y.once(2022, 9, 19, "State Funeral of Queen Elizabeth II")
+    y.once(2023, 5, 8, "Coronation of Charles III")
+    if y.subdivision != "SCT" {
+        if y.year >= 1975 {
+            y.on(1, 1, "New Year's Day")
+            y.observe(.SatSunToNextMon)
+        }
+        y.on(12, 25, "Christmas Day")
+        y.observe(.SatSunToNextMonTue)
+        y.on(12, 26, "Boxing Day")
+        y.observe(.SatSunToNextMonTue)
+    }
+    subdivision_rules(mut y)
+}
+
+/// England, Wales and Northern Ireland.
+priv fn bank_holidays(mut y: holidays.Year) {
+    y.easter_monday("Easter Monday")
+    // Banking and Financial Dealings Act 1971.
+    if y.year >= 1971 {
+        y.nth(-1, .Mon, 8, "Late Summer Bank Holiday")
+    } else {
+        y.pentecost_monday("Whit Monday", "Pentecost Monday")
+    }
+}
+
+priv fn subdivision_rules(mut y: holidays.Year) {
+    match y.subdivision {
+        "ENG" | "WLS" => {
+            bank_holidays(mut y)
+        }
+        "NIR" => {
+            bank_holidays(mut y)
+            if y.year >= 1903 {
+                y.on(3, 17, "Saint Patrick's Day")
+                y.observe(.SatSunToNextMon)
+            }
+            y.on(7, 12, "Battle of the Boyne")
+            y.observe(.SatSunToNextMon)
+        }
+        "SCT" => {
+            y.on(1, 1, "New Year's Day")
+            let jan_1 = y.last
+            y.on(1, 2, "New Year Holiday")
+            y.observe(.SatSunMonToNextMonTueTue)
+            y.observe_day(jan_1, .SatSunToNextMon)
+            y.nth(1, .Mon, 8, "Summer Bank Holiday")
+            if y.year >= 2006 {
+                y.on(11, 30, "Saint Andrew's Day")
+                y.observe(.SatSunToNextMon)
+            }
+            y.on(12, 25, "Christmas Day")
+            y.observe(if y.year >= 1974 { .SatSunToNextMonTue } else { .SatSunToNextMon })
+            if y.year >= 1974 {
+                y.on(12, 26, "Boxing Day")
+                y.observe(.SatSunToNextMonTue)
+            }
+            y.once(2026, 6, 15, "Scotland's participation in the FIFA World Cup final")
+        }
+        _ => {}
+    }
+}

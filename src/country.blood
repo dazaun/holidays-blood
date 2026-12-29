@@ -1,0 +1,41 @@
+/// The countries this library knows.
+namespace holidays
+
+/// A country with its rules. Each country file builds one in `country()`.
+pub struct Country {
+    /// ISO 3166-1 alpha-2.
+    pub code: str
+    /// The English name.
+    pub name: str
+    /// The first year the rules cover. The last one is [[LAST_YEAR]].
+    pub first_year: i32
+    pub subdivisions: Vec<Subdivision> = []
+    /// Adds the holidays of one year.
+    pub rules: fn(mut Year) -> ()
+}
+
+/// A part of a country with holidays of its own: mostly ISO 3166-2 codes without the country, and
+/// a few cities or regions by name.
+pub struct Subdivision {
+    pub code: str
+    /// Other spellings that mean the same place.
+    pub aliases: Vec<str> = []
+}
+
+/// Every country in the order of the codes.
+pub fn countries() -> Vec<Country> {
+    let found: Vec<Country> = []
+    for code in CODES {
+        if find_country(code) is .Some(country) { found.push(country) }
+    }
+    found
+}
+
+/// The code for a code or alias. `""` stays `""`: the whole country.
+priv fn subdivision_code(c: Country, name: str) -> Option<str> {
+    if name.is_empty() { return .Some("") }
+    for part in c.subdivisions {
+        if part.code == name || part.aliases.contains(name) { return .Some(part.code.clone()) }
+    }
+    .None
+}

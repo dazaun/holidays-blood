@@ -1,0 +1,45 @@
+/// Sweden. The sources for the rules are listed in `holidays/countries/sweden.py` of the original.
+namespace holidays.se
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "SE"
+        name: "Sweden"
+        // Act 1952:48.
+        first_year: 1953
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.on(1, 1, "Nyårsdagen", "New Year's Day")
+    y.on(1, 6, "Trettondedag jul", "Epiphany")
+    if y.year <= 1989 {
+        // According to Act 1952:48, Feast of the Annunciation is
+        // "on the Sunday between March 22 and 28 or, if this Sunday is Palm Sunday
+        // or Easter Sunday, on the Sunday before Palm Sunday".
+        let sunday = holidays.weekday_from(.Sun, y.date(3, 22))
+        let easter = y.easter()
+        if sunday == easter || sunday == std.time.add_days(easter, -7) {
+            y.easter_plus(-14, "Marie bebådelsedag", "Feast of the Annunciation")
+        } else {
+            y.add(sunday, "Marie bebådelsedag", "Feast of the Annunciation")
+        }
+    }
+    y.good_friday("Långfredagen", "Good Friday")
+    y.easter_sunday("Påskdagen", "Easter Sunday")
+    y.easter_monday("Annandag påsk", "Easter Monday")
+    y.on(5, 1, "Första maj", "May Day")
+    y.ascension_day("Kristi himmelsfärdsdag", "Ascension Day")
+    if y.year >= 2005 {
+        y.on(6, 6, "Nationaldagen", "National Day")
+    }
+    y.pentecost("Pingstdagen", "Pentecost")
+    if y.year <= 2004 {
+        y.pentecost_monday("Annandag pingst", "Pentecost Monday")
+    }
+    y.weekday_from(.Sat, 6, 20, "Midsommardagen", "Midsummer Day")
+    y.weekday_from(.Sat, 10, 31, "Alla helgons dag", "All Saints' Day")
+    y.on(12, 25, "Juldagen", "Christmas Day")
+    y.on(12, 26, "Annandag jul", "Second Day of Christmas")
+}

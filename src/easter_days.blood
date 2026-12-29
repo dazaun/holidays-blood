@@ -1,0 +1,43 @@
+/// The holidays that move with Easter. They follow the country's `easter_rule`.
+namespace holidays
+
+/// Adds the day `days` after Easter Sunday; negative before it.
+pub fn Year.easter_plus(mut y: Year, days: i64, name: str, english: str = "") {
+    y.add(std.time.add_days(y.easter(), days), name, english)
+}
+
+/// Clean Monday, the first day of Lent in the Orthodox churches: 48 days before Easter.
+pub fn Year.clean_monday(mut y: Year, name: str, english: str = "") { y.easter_plus(-48, name, english) }
+
+/// Carnival Tuesday, the day before Ash Wednesday: 47 days before Easter.
+pub fn Year.carnival_tuesday(mut y: Year, name: str, english: str = "") { y.easter_plus(-47, name, english) }
+
+/// Thursday before Easter.
+pub fn Year.holy_thursday(mut y: Year, name: str, english: str = "") { y.easter_plus(-3, name, english) }
+
+/// Friday before Easter.
+pub fn Year.good_friday(mut y: Year, name: str, english: str = "") { y.easter_plus(-2, name, english) }
+
+/// Saturday before Easter.
+pub fn Year.holy_saturday(mut y: Year, name: str, english: str = "") { y.easter_plus(-1, name, english) }
+
+/// Easter Sunday.
+pub fn Year.easter_sunday(mut y: Year, name: str, english: str = "") { y.easter_plus(0, name, english) }
+
+/// Monday after Easter.
+pub fn Year.easter_monday(mut y: Year, name: str, english: str = "") { y.easter_plus(1, name, english) }
+
+/// Tuesday after Easter.
+pub fn Year.easter_tuesday(mut y: Year, name: str, english: str = "") { y.easter_plus(2, name, english) }
+
+/// Ascension Day, the 40th day of Easter: a Thursday.
+pub fn Year.ascension_day(mut y: Year, name: str, english: str = "") { y.easter_plus(39, name, english) }
+
+/// Pentecost, the 50th day of Easter: a Sunday.
+pub fn Year.pentecost(mut y: Year, name: str, english: str = "") { y.easter_plus(49, name, english) }
+
+/// Monday after Pentecost.
+pub fn Year.pentecost_monday(mut y: Year, name: str, english: str = "") { y.easter_plus(50, name, english) }
+
+/// Corpus Christi, the second Thursday after Pentecost.
+pub fn Year.corpus_christi(mut y: Year, name: str, english: str = "") { y.easter_plus(60, name, english) }

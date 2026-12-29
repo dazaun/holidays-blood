@@ -1,0 +1,31 @@
+/// Liechtenstein. The sources for the rules are listed in `holidays/countries/liechtenstein.py` of the original.
+namespace holidays.li
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "LI"
+        name: "Liechtenstein"
+        first_year: 1901
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.on(1, 1, "Neujahr", "New Year's Day")
+    y.on(1, 6, "Heilige Drei Könige", "Epiphany")
+    y.on(2, 2, "Mariä Lichtmess", "Candlemas")
+    y.on(3, 19, "Josefstag", "Saint Joseph's Day")
+    y.easter_sunday("Ostersonntag", "Easter Sunday")
+    y.easter_monday("Ostermontag", "Easter Monday")
+    y.on(5, 1, "Tag der Arbeit", "Labor Day")
+    y.ascension_day("Auffahrt", "Ascension Day")
+    y.pentecost("Pfingstsonntag", "Pentecost")
+    y.pentecost_monday("Pfingstmontag", "Pentecost Monday")
+    y.corpus_christi("Fronleichnam", "Corpus Christi")
+    y.on(8, 15, "Staatsfeiertag", "National Day")
+    y.on(9, 8, "Mariä Geburt", "Nativity of Mary")
+    y.on(11, 1, "Allerheiligen", "All Saints' Day")
+    y.on(12, 8, "Mariä Empfängnis", "Immaculate Conception")
+    y.on(12, 25, "Weihnachten", "Christmas Day")
+    y.on(12, 26, "Stephanstag", "Saint Stephen's Day")
+}

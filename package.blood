@@ -1,0 +1,9 @@
+/// `holidays`: public holidays of 36 countries and their subdivisions, for any year the rules
+/// cover. A port of the Python library vacanza/holidays. Pure Blood (`caps: []`): no clock, no
+/// files, no network, no FFI. The caller passes the year or the date.
+Package {
+    name: "holidays"
+    version: "0.1.0"
+    src: "src"
+    caps: []
+}

@@ -1,0 +1,58 @@
+/// Austria. The sources for the rules are listed in `holidays/countries/austria.py` of the original.
+namespace holidays.at
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "AT"
+        name: "Austria"
+        // BGBl. Nr. 31/1933 became in effect on June 1st, 1933.
+        first_year: 1934
+        subdivisions: [
+            .{ code: "1", aliases: ["Burgenland", "Bgld", "B"] },
+            .{ code: "2", aliases: ["Kärnten", "Ktn", "K"] },
+            .{ code: "3", aliases: ["Niederösterreich", "NÖ", "N"] },
+            .{ code: "4", aliases: ["Oberösterreich", "OÖ", "O"] },
+            .{ code: "5", aliases: ["Salzburg", "Sbg", "S"] },
+            .{ code: "6", aliases: ["Steiermark", "Stmk", "St"] },
+            .{ code: "7", aliases: ["Tirol", "T"] },
+            .{ code: "8", aliases: ["Vorarlberg", "Vbg", "V"] },
+            .{ code: "9", aliases: ["Wien", "W"] },
+        ]
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.on(1, 1, "Neujahr", "New Year's Day")
+    // Removed via StGBl. Nr. 116/1945.
+    // Re-added via BGBl. Nr. 173/1949.
+    if y.year <= 1945 || y.year >= 1950 {
+        y.on(1, 6, "Heilige Drei Könige", "Epiphany")
+    }
+    y.easter_monday("Ostermontag", "Easter Monday")
+    // Added via via StGBl. Nr. 116/1945.
+    if y.year >= 1946 {
+        y.on(5, 1, "Staatsfeiertag", "Labor Day")
+    }
+    y.ascension_day("Christi Himmelfahrt", "Ascension Day")
+    y.pentecost_monday("Pfingstmontag", "Pentecost Monday")
+    // Added via BGBl. Nr. 31/1933.
+    // Removed via StGBl. Nr. 116/1945.
+    if y.year <= 1945 {
+        y.on(6, 29, "Peter und Paul", "Saint Peter and Saint Paul's Day")
+    }
+    y.corpus_christi("Fronleichnam", "Corpus Christi")
+    y.on(8, 15, "Mariä Himmelfahrt", "Assumption Day")
+    // Added via BGBl. Nr. 264/1967.
+    if y.year >= 1967 {
+        y.on(10, 26, "Nationalfeiertag", "National Day")
+    }
+    y.on(11, 1, "Allerheiligen", "All Saints' Day")
+    // Removed via StGBl. Nr. 116/1945.
+    // Re-added via BGBl. Nr. 227/1955.
+    if y.year <= 1944 || y.year >= 1955 {
+        y.on(12, 8, "Mariä Empfängnis", "Immaculate Conception")
+    }
+    y.on(12, 25, "Christtag", "Christmas Day")
+    y.on(12, 26, "Stephanstag", "Saint Stephen's Day")
+}

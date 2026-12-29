@@ -1,0 +1,51 @@
+/// Romania. The sources for the rules are listed in `holidays/countries/romania.py` of the original.
+namespace holidays.ro
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "RO"
+        name: "Romania"
+        // Law No. 75 of Jul 12, 1996.
+        first_year: 1997
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.easter_rule = .Orthodox
+    y.on(1, 1, "Anul Nou", "New Year's Day")
+    y.on(1, 2, "Anul Nou", "New Year's Day")
+    // Established by Law No. 52 of Mar 3, 2023.
+    if y.year >= 2024 {
+        y.on(1, 6, "Botezul Domnului - Boboteaza", "Epiphany")
+        y.on(1, 7, "Soborul Sfântului Proroc Ioan Botezătorul", "Saint John the Baptist")
+    }
+    // Established by Law No. 176 of Oct 7, 2016.
+    if y.year >= 2017 {
+        y.on(1, 24, "Ziua Unirii Principatelor Române", "Unification of the Romanian Principalities Day")
+    }
+    // Established by Law No. 64 of Mar 12, 2018.
+    if y.year >= 2018 {
+        y.good_friday("Vinerea Mare", "Good Friday")
+    }
+    y.easter_sunday("Paștele", "Easter")
+    y.easter_monday("Paștele", "Easter")
+    y.on(5, 1, "Ziua Muncii", "Labor Day")
+    // Established by Law No. 220 of Nov 17, 2016.
+    if y.year >= 2017 {
+        y.on(6, 1, "Ziua Copilului", "Children's Day")
+    }
+    // Established by Law No. 202 of Oct 21, 2008.
+    if y.year >= 2009 {
+        y.pentecost("Rusaliile", "Pentecost")
+        y.pentecost_monday("Rusaliile", "Pentecost")
+        y.on(8, 15, "Adormirea Maicii Domnului", "Dormition of the Mother of God")
+    }
+    // Established by Law No. 147 of Jul 23, 2012.
+    if y.year >= 2012 {
+        y.on(11, 30, "Sfântul Apostol Andrei, cel Întâi chemat, Ocrotitorul României", "Saint Andrew's Day")
+    }
+    y.on(12, 1, "Ziua Națională a României", "National Day")
+    y.on(12, 25, "Crăciunul", "Christmas Day")
+    y.on(12, 26, "Crăciunul", "Christmas Day")
+}

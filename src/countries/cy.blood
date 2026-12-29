@@ -1,0 +1,32 @@
+/// Cyprus. The sources for the rules are listed in `holidays/countries/cyprus.py` of the original.
+namespace holidays.cy
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "CY"
+        name: "Cyprus"
+        first_year: 1961
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.easter_rule = .Orthodox
+    y.on(1, 1, "Πρωτοχρονιά", "New Year's Day")
+    y.on(1, 6, "Ημέρα των Θεοφανίων", "Epiphany")
+    y.clean_monday("Καθαρά Δευτέρα", "Green Monday")
+    y.on(3, 25, "Ημέρα της Ελληνικής Ανεξαρτησίας", "Greek Independence Day")
+    y.on(4, 1, "Εθνική Ημέρα Κύπρου", "Cyprus National Day")
+    y.good_friday("Μεγάλη Παρασκευή", "Good Friday")
+    y.easter_sunday("Κυριακή του Πάσχα", "Easter Sunday")
+    y.easter_monday("Δευτέρα της Διακαινησίμου", "Easter Monday")
+    y.on(5, 1, "Πρωτομαγιά", "Labor Day")
+    y.pentecost_monday("Δευτέρα του Αγίου Πνεύματος", "Pentecost Monday")
+    y.on(8, 15, "Κοίμηση της Θεοτόκου", "Dormition of the Mother of God")
+    if y.year >= 1979 {
+        y.on(10, 1, "Ημέρα της Κυπριακής Ανεξαρτησίας", "Cyprus Independence Day")
+    }
+    y.on(10, 28, "Ημέρα του Όχι", "Ohi Day")
+    y.on(12, 25, "Χριστούγεννα", "Christmas Day")
+    y.on(12, 26, "Επομένη Χριστουγέννων", "Day After Christmas")
+}

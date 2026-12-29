@@ -1,0 +1,30 @@
+/// Denmark. The sources for the rules are listed in `holidays/countries/denmark.py` of the original.
+namespace holidays.dk
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "DK"
+        name: "Denmark"
+        // The Helligdagsreformen af 1770 was in effect from October 16th, 1770 onwards.
+        first_year: 1771
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.on(1, 1, "Nytårsdag", "New Year's Day")
+    y.holy_thursday("Skærtorsdag", "Maundy Thursday")
+    y.good_friday("Langfredag", "Good Friday")
+    y.easter_sunday("Påskedag", "Easter Sunday")
+    y.easter_monday("Anden påskedag", "Easter Monday")
+    // Removed via Act no. 214 of 06/03/2023, in effect January 1st, 2024.
+    if y.year <= 2023 {
+        // Great Day of Prayers.
+        y.easter_plus(26, "Store bededag", "Great Prayer Day")
+    }
+    y.ascension_day("Kristi himmelfartsdag", "Ascension Day")
+    y.pentecost("Pinsedag", "Pentecost")
+    y.pentecost_monday("Anden pinsedag", "Pentecost Monday")
+    y.on(12, 25, "Juledag", "Christmas Day")
+    y.on(12, 26, "Anden juledag", "Second Day of Christmas")
+}

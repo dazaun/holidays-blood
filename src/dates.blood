@@ -1,0 +1,53 @@
+/// Calculations with dates that several countries share.
+namespace holidays
+
+/// The first such weekday on or after `date`.
+pub fn weekday_from(weekday: std.time.Weekday, date: std.time.Date) -> std.time.Date {
+    std.time.add_days(date, (monday_based(weekday) - monday_based(std.time.weekday(date)) + 7) % 7)
+}
+
+/// The last such weekday on or before `date`.
+pub fn weekday_until(weekday: std.time.Weekday, date: std.time.Date) -> std.time.Date {
+    std.time.add_days(date, -((monday_based(std.time.weekday(date)) - monday_based(weekday) + 7) % 7))
+}
+
+/// Easter Sunday of the Western churches: the Sunday after the first full moon of spring, both
+/// taken from the tables of the Gregorian reform.
+pub fn western_easter(year: i32) -> std.time.Date {
+    let y = year.to_i64()
+    let golden = y % 19
+    let century = y / 100
+    // The age of the moon, corrected for the leap years that centuries skip.
+    let h = (century - century / 4 - (8 * century + 13) / 25 + 19 * golden + 15) % 30
+    let moon = h - (h / 28) * (1 - (h / 28) * (29 / (h + 1)) * ((21 - golden) / 11))
+    let weekday = (y + y / 4 + moon + 2 - century + century / 4) % 7
+    after_march_21(year, moon - weekday)
+}
+
+/// Easter Sunday of the Orthodox churches: the same rule in the Julian calendar, moved by the
+/// days the Julian calendar is behind.
+pub fn orthodox_easter(year: i32) -> std.time.Date {
+    let y = year.to_i64()
+    let moon = (19 * (y % 19) + 15) % 30
+    let weekday = (y + y / 4 + moon) % 7
+    let century = y / 100
+    let behind = 10 + century - 16 - (century - 16) / 4
+    after_march_21(year, moon - weekday + behind)
+}
+
+/// Easter tables count from March 21; the Sunday before the full moon is day 0, hence the `+ 7`.
+priv fn after_march_21(year: i32, days: i64) -> std.time.Date {
+    std.time.add_days(std.time.Date { year, month: 3, day: 21 }, days + 7)
+}
+
+priv fn monday_based(weekday: std.time.Weekday) -> i64 {
+    match weekday {
+        .Mon => 0
+        .Tue => 1
+        .Wed => 2
+        .Thu => 3
+        .Fri => 4
+        .Sat => 5
+        .Sun => 6
+    }
+}

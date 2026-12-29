@@ -1,0 +1,53 @@
+/// Slovakia. The sources for the rules are listed in `holidays/countries/slovakia.py` of the original.
+namespace holidays.sk
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "SK"
+        name: "Slovakia"
+        // Independent Slovak Republic established on Jan 01, 1993.
+        first_year: 1993
+        // The regions differ only in their school holidays, which are not public holidays.
+        subdivisions: [
+            .{ code: "BC", aliases: ["Banskobystrický kraj", "BB"] },
+            .{ code: "BL", aliases: ["Bratislavský kraj", "BA"] },
+            .{ code: "KI", aliases: ["Košický kraj", "KE"] },
+            .{ code: "NI", aliases: ["Nitriansky kraj", "NR"] },
+            .{ code: "PV", aliases: ["Prešovský kraj", "PO"] },
+            .{ code: "TA", aliases: ["Trnavský kraj", "TT"] },
+            .{ code: "TC", aliases: ["Trenčiansky kraj", "TN"] },
+            .{ code: "ZI", aliases: ["Žilinský kraj", "ZA"] },
+        ]
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.on(1, 1, "Deň vzniku Slovenskej republiky", "Day of the Establishment of the Slovak Republic")
+    // Epiphany.
+    y.on(1, 6, "Zjavenie Pána (Traja králi a vianočný sviatok pravoslávnych kresťanov)", "Epiphany (Three Kings' Day and Orthodox Christmas)")
+    y.good_friday("Veľký piatok", "Good Friday")
+    y.easter_monday("Veľkonočný pondelok", "Easter Monday")
+    y.on(5, 1, "Sviatok práce", "Labor Day")
+    if y.year >= 1997 && y.year != 2026 {
+        y.on(5, 8, "Deň víťazstva nad fašizmom", "Day of Victory over Fascism")
+    }
+    y.on(7, 5, "Sviatok svätého Cyrila a svätého Metoda", "Saints Cyril and Methodius Day")
+    y.on(8, 29, "Výročie Slovenského národného povstania", "Slovak National Uprising Anniversary")
+    if y.year <= 2023 {
+        y.on(9, 1, "Deň Ústavy Slovenskej republiky", "Constitution Day")
+    }
+    if y.year != 2026 {
+        y.on(9, 15, "Sedembolestná Panna Mária", "Day of Our Lady of the Seven Sorrows")
+    }
+    y.on(11, 1, "Sviatok Všetkých svätých", "All Saints' Day")
+    if y.between(2001, 2024) {
+        y.on(11, 17, "Deň boja za slobodu a demokraciu", "Struggle for Freedom and Democracy Day")
+    }
+    y.on(12, 24, "Štedrý deň", "Christmas Eve")
+    y.on(12, 25, "Prvý sviatok vianočný", "Christmas Day")
+    y.on(12, 26, "Druhý sviatok vianočný", "Second Day of Christmas")
+    // 100th anniversary of the adoption of the Declaration
+    // of the Slovak Nation.
+    y.once(2018, 10, 30, "100. výročie prijatia Deklarácie slovenského národa", "100th anniversary of the adoption of the Declaration of the Slovak Nation")
+}

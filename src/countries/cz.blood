@@ -1,0 +1,50 @@
+/// Czechia. The sources for the rules are listed in `holidays/countries/czechia.py` of the original.
+namespace holidays.cz
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "CZ"
+        name: "Czechia"
+        // Law 93/1951.
+        first_year: 1952
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.on(1, 1, "Nový rok", "New Year's Day")
+    if y.year >= 2000 {
+        y.on(1, 1, "Den obnovy samostatného českého státu", "Independent Czech State Restoration Day")
+    }
+    if y.year >= 2016 {
+        y.good_friday("Velký pátek", "Good Friday")
+    }
+    y.easter_monday("Velikonoční pondělí", "Easter Monday")
+    y.on(5, 1, "Svátek práce", "Labor Day")
+    if y.year >= 2004 {
+        y.on(5, 8, "Den vítězství", "Victory Day")
+    } else if y.year >= 2001 {
+        y.on(5, 8, "Den osvobození", "Liberation Day")
+    } else {
+        // The Soviet date until 1991: the war ended after midnight in Moscow.
+        y.on(5, if y.year >= 1992 { 8 } else { 9 }, "Den osvobození od fašismu", "Day of liberation from Fascism")
+    }
+    if y.year >= 1990 {
+        y.on(7, 5, "Den slovanských věrozvěstů Cyrila a Metoděje", "Saints Cyril and Methodius Day")
+        y.on(7, 6, "Den upálení mistra Jana Husa", "Jan Hus Day")
+    }
+    if y.year >= 2000 {
+        y.on(9, 28, "Den české státnosti", "Statehood Day")
+    }
+    y.on(10, 28, "Den vzniku samostatného československého státu", "Independent Czechoslovak State Day")
+    if y.year >= 1990 {
+        if y.year >= 2019 {
+            y.on(11, 17, "Den boje za svobodu a demokracii a Mezinárodní den studentstva", "Struggle for Freedom and Democracy Day and International Students' Day")
+        } else {
+            y.on(11, 17, "Den boje za svobodu a demokracii", "Struggle for Freedom and Democracy Day")
+        }
+        y.on(12, 24, "Štědrý den", "Christmas Eve")
+    }
+    y.on(12, 25, "1. svátek vánoční", "Christmas Day")
+    y.on(12, 26, "2. svátek vánoční", "Second Day of Christmas")
+}

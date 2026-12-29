@@ -1,0 +1,49 @@
+/// Ireland. The sources for the rules are listed in `holidays/countries/ireland.py` of the original.
+namespace holidays.ie
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "IE"
+        name: "Ireland"
+        first_year: 1872
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    if y.year >= 1975 {
+        y.on(1, 1, "New Year's Day")
+    }
+    if y.year >= 2023 {
+        if std.time.weekday(y.date(2, 1)) is .Fri {
+            y.on(2, 1, "Saint Brigid's Day")
+        } else {
+            y.weekday_from(.Mon, 2, 1, "Saint Brigid's Day")
+        }
+    }
+    if y.year >= 1903 {
+        y.on(3, 17, "Saint Patrick's Day")
+    }
+    y.easter_monday("Easter Monday")
+    if y.year >= 1994 {
+        if y.year == 1995 {
+            y.on(5, 8, "May Bank Holiday")
+        } else {
+            y.nth(1, .Mon, 5, "May Bank Holiday")
+        }
+    }
+    if y.year >= 1973 {
+        y.nth(1, .Mon, 6, "June Bank Holiday")
+    } else {
+        y.pentecost_monday("Whit Monday", "Pentecost Monday")
+    }
+    y.nth(1, .Mon, 8, "August Bank Holiday")
+    if y.year >= 1977 {
+        y.nth(-1, .Mon, 10, "October Bank Holiday")
+    }
+    y.on(12, 25, "Christmas Day")
+    y.on(12, 26, "Saint Stephen's Day")
+    y.once(1999, 12, 31, "Millennium Celebrations")
+    y.once(2001, 9, 14, "National Day of Mourning")
+    y.once(2022, 3, 18, "Day of Remembrance and Recognition")
+}

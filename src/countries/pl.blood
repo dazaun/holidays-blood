@@ -1,0 +1,81 @@
+/// Poland. The sources for the rules are listed in `holidays/countries/poland.py` of the original.
+namespace holidays.pl
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "PL"
+        name: "Poland"
+        first_year: 1925
+        // The voivodeships differ only in their school holidays, which are not public holidays.
+        subdivisions: [
+            .{ code: "02", aliases: ["Dolnośląskie"] },
+            .{ code: "04", aliases: ["Kujawsko-pomorskie"] },
+            .{ code: "06", aliases: ["Lubelskie"] },
+            .{ code: "08", aliases: ["Lubuskie"] },
+            .{ code: "10", aliases: ["Łódzkie"] },
+            .{ code: "12", aliases: ["Małopolskie"] },
+            .{ code: "14", aliases: ["Mazowieckie"] },
+            .{ code: "16", aliases: ["Opolskie"] },
+            .{ code: "18", aliases: ["Podkarpackie"] },
+            .{ code: "20", aliases: ["Podlaskie"] },
+            .{ code: "22", aliases: ["Pomorskie"] },
+            .{ code: "24", aliases: ["Śląskie"] },
+            .{ code: "26", aliases: ["Świętokrzyskie"] },
+            .{ code: "28", aliases: ["Warmińsko-mazurskie"] },
+            .{ code: "30", aliases: ["Wielkopolskie"] },
+            .{ code: "32", aliases: ["Zachodniopomorskie"] },
+        ]
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.on(1, 1, "Nowy Rok", "New Year's Day")
+    if y.year <= 1960 || y.year >= 2011 {
+        y.on(1, 6, "Święto Trzech Króli", "Epiphany")
+    }
+    if y.year <= 1950 {
+        y.on(2, 2, "Oczyszczenie Najświętszej Marii Panny", "Candlemas")
+    }
+    y.easter_sunday("Niedziela Wielkanocna", "Easter Sunday")
+    y.easter_monday("Poniedziałek Wielkanocny", "Easter Monday")
+    if y.year >= 1950 {
+        y.on(5, 1, "Święto Państwowe", "National Day")
+    }
+    if y.year <= 1950 || y.year >= 1990 {
+        y.on(5, 3, "Święto Narodowe Trzeciego Maja", "National Day of the Third of May")
+    }
+    if y.between(1946, 1950) {
+        y.on(5, 9, "Narodowe Święto Zwycięstwa i Wolności", "National Victory and Freedom Day")
+    }
+    if y.year <= 1950 {
+        y.ascension_day("Wniebowstąpienie Pańskie", "Ascension Day")
+    }
+    y.pentecost("Zielone Świątki", "Pentecost")
+    if y.year <= 1950 {
+        y.pentecost_monday("Drugi dzień Zielonych Świątek", "Pentecost Monday")
+    }
+    y.corpus_christi("Dzień Bożego Ciała", "Corpus Christi")
+    if y.year <= 1950 {
+        y.on(6, 29, "Uroczystość Świętych Apostołów Piotra i Pawła", "Saints Peter and Paul Day")
+    }
+    if y.between(1945, 1989) {
+        y.on(7, 22, "Narodowe Święto Odrodzenia Polski", "National Day of Rebirth of Poland")
+    }
+    if y.year <= 1960 || y.year >= 1989 {
+        y.on(8, 15, "Wniebowzięcie Najświętszej Marii Panny", "Assumption Day")
+    }
+    y.on(11, 1, "Uroczystość Wszystkich Świętych", "All Saints' Day")
+    if y.between(1937, 1944) || y.year >= 1989 {
+        y.on(11, 11, "Narodowe Święto Niepodległości", "National Independence Day")
+    }
+    if y.year <= 1950 {
+        y.on(12, 8, "Niepokalane Poczęcie Najświętszej Marii Panny", "Immaculate Conception of the Blessed Virgin Mary")
+    }
+    if y.year >= 2025 {
+        y.on(12, 24, "Wigilia Bożego Narodzenia", "Christmas Eve")
+    }
+    y.on(12, 25, "Boże Narodzenie (pierwszy dzień)", "Christmas Day")
+    y.on(12, 26, "Boże Narodzenie (drugi dzień)", "Second Day of Christmas")
+    y.once(2018, 11, 12, "Narodowe Święto Niepodległości - 100-lecie", "National Independence Day - 100th anniversary")
+}

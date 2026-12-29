@@ -1,0 +1,169 @@
+/// One year of one calendar while its rules run. A country file gets a `Year` and adds days to it.
+namespace holidays
+
+/// How the date of Easter Sunday is calculated.
+@derive(Copy, Eq)
+pub enum Easter {
+    /// Gregorian calendar: the Western churches.
+    Western
+    /// Julian calendar, shown as a Gregorian date: the Orthodox churches.
+    Orthodox
+}
+
+/// The state behind one year of holidays. Users of the library do not need this type: it is
+/// public because each country file has its own namespace.
+///
+/// Names are always given twice, in the country's language and in English. Leave the English
+/// name out when it is the same.
+pub struct Year {
+    pub year: i32
+    /// The code of the subdivision, or `""` for the whole country.
+    pub subdivision: str = ""
+    /// False when the caller asked for the days as the calendar has them, without moved days.
+    pub observed: bool = true
+    /// Set this first in a country that follows the Orthodox Easter.
+    pub easter_rule: Easter = .Western
+    /// The date added last; `.None` if it fell outside the year and was not added.
+    pub last: Option<std.time.Date> = .None
+    priv language: Language = .Local
+    priv observed_since: i32 = 0
+    priv observed_label: str = "%s"
+    priv swap_label: str = "%s"
+    priv swap_format: str = "%Y-%m-%d"
+    priv days: Vec<Holiday> = []
+    priv worked_weekends: Vec<std.time.Date> = []
+}
+
+/// The name in the language the caller asked for.
+pub fn Year.local(y: Year, name: str, english: str = "") -> str {
+    if y.language == .Local || english.is_empty() { name.clone() } else { english.clone() }
+}
+
+/// True from `first` to `last`, both included.
+pub fn Year.between(y: Year, first: i32, last: i32) -> bool { y.year >= first && y.year <= last }
+
+// --- Dates ---
+
+/// This year's `month`-`day`.
+pub fn Year.date(y: Year, month: std.time.Month, day: std.time.Day) -> std.time.Date {
+    std.time.Date { year: y.year, month, day }
+}
+
+/// The nth weekday of a month: `1` is the first, `-1` the last.
+pub fn Year.nth_date(y: Year, n: i64, weekday: std.time.Weekday, month: std.time.Month) -> std.time.Date {
+    if n > 0 {
+        std.time.add_days(weekday_from(weekday, y.date(month, 1)), (n - 1) * 7)
+    } else {
+        let end = std.time.Day(std.time.days_in_month(y.year, month))
+        std.time.add_days(weekday_until(weekday, y.date(month, end)), (n + 1) * 7)
+    }
+}
+
+/// Easter Sunday by the country's `easter_rule`.
+pub fn Year.easter(y: Year) -> std.time.Date {
+    match y.easter_rule {
+        .Western => western_easter(y.year)
+        .Orthodox => orthodox_easter(y.year)
+    }
+}
+
+// --- Adding days ---
+
+/// Adds a day. A date outside the year is left out, so no year reports another year's days.
+/// A day can have several names; the same name twice counts once.
+pub fn Year.add(mut y: Year, date: std.time.Date, name: str, english: str = "") {
+    y.last = .None
+    if date.year == y.year {
+        put_name(mut y, date, y.local(name, english))
+        y.last = .Some(date)
+    }
+}
+
+/// Adds `month`-`day`.
+pub fn Year.on(mut y: Year, month: std.time.Month, day: std.time.Day, name: str, english: str = "") {
+    y.add(y.date(month, day), name, english)
+}
+
+/// Adds `month`-`day` in one single year: for days that were declared once.
+pub fn Year.once(mut y: Year, year: i32, month: std.time.Month, day: std.time.Day, name: str, english: str = "") {
+    if y.year == year { y.on(month, day, name, english) }
+}
+
+/// Adds the nth weekday of a month: `1` is the first, `-1` the last.
+pub fn Year.nth(mut y: Year, n: i64, weekday: std.time.Weekday, month: std.time.Month, name: str, english: str = "") {
+    y.add(y.nth_date(n, weekday, month), name, english)
+}
+
+/// Adds the first such weekday on or after `month`-`day`.
+pub fn Year.weekday_from(mut y: Year, weekday: std.time.Weekday, month: std.time.Month, day: std.time.Day, name: str, english: str = "") {
+    y.add(weekday_from(weekday, y.date(month, day)), name, english)
+}
+
+/// Adds the last such weekday on or before `month`-`day`.
+pub fn Year.weekday_until(mut y: Year, weekday: std.time.Weekday, month: std.time.Month, day: std.time.Day, name: str, english: str = "") {
+    y.add(weekday_until(weekday, y.date(month, day)), name, english)
+}
+
+// --- Days off exchanged for a working weekend ---
+
+/// The name of a swapped day off. `%s` becomes the date of the day that is worked instead, written
+/// in the format given for the language (`%d`, `%m` and `%Y`).
+pub fn Year.name_swaps(mut y: Year, label: str, english: str, format: str, english_format: str) {
+    y.swap_label = y.local(label, english)
+    y.swap_format = y.local(format, english_format)
+}
+
+/// In `year`, `month`-`day` is a day off and `worked_month`-`worked_day` is worked for it.
+pub fn Year.swap(mut y: Year, year: i32, month: std.time.Month, day: std.time.Day, worked_month: std.time.Month, worked_day: std.time.Day) {
+    if y.year != year { return }
+    let worked = y.date(worked_month, worked_day)
+    y.add(y.date(month, day), y.swap_name(worked))
+    if !y.has(worked) {
+        y.worked_weekends.push(worked)
+    } else if !is_weekend(worked) {
+        // The holiday itself moves away from a working day.
+        y.remove(worked)
+    }
+}
+
+/// [[Year.swap]] when the worked day lies in another year than the day off.
+pub fn Year.swap_across(mut y: Year, year: i32, month: std.time.Month, day: std.time.Day, worked_year: i32, worked_month: std.time.Month, worked_day: std.time.Day) {
+    let worked = std.time.Date { year: worked_year, month: worked_month, day: worked_day }
+    if y.year == year { y.add(y.date(month, day), y.swap_name(worked)) }
+    if y.year == worked_year { y.worked_weekends.push(worked) }
+}
+
+priv fn Year.swap_name(y: Year, worked: std.time.Date) -> str {
+    let midnight = std.time.TimeOfDay { hour: 0, minute: 0, second: 0, nano: 0 }
+    y.swap_label.replace("%s", std.time.format_civil(std.time.DateTime { date: worked, time: midnight }, y.swap_format))
+}
+
+// --- The days themselves ---
+
+/// True if the date already has a name.
+pub fn Year.has(y: Year, date: std.time.Date) -> bool {
+    for day in y.days {
+        if day.date == date { return true }
+    }
+    false
+}
+
+/// The names of a date so far, in the caller's language.
+pub fn Year.names_on(y: Year, date: std.time.Date) -> Vec<str> {
+    [day.name.clone() for day in y.days if day.date == date]
+}
+
+/// Takes a date out with all its names.
+pub fn Year.remove(mut y: Year, date: std.time.Date) {
+    y.days.retain { day => day.date != date }
+}
+
+/// Adds a name that is already in the caller's language.
+priv fn put_name(mut y: Year, date: std.time.Date, move name: str) {
+    for day in y.days {
+        if day.date == date && day.name == name { return }
+    }
+    y.days.push(Holiday { date, name })
+}
+
+priv fn is_weekend(date: std.time.Date) -> bool { std.time.weekday(date) is .Sat | .Sun }

@@ -1,0 +1,7 @@
+/// Prints what the library `holidays` calculates, one line per day, for `compare.py`.
+Package {
+    name: "holidays-compare"
+    entry: "holidays_compare.main"
+    deps: [Dep { name: "holidays", caps: [] }]
+    caps: [.Env, .Stdio]
+}

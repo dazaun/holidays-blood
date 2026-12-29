@@ -1,0 +1,55 @@
+/// Malta. The sources for the rules are listed in `holidays/countries/malta.py` of the original.
+namespace holidays.mt
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "MT"
+        name: "Malta"
+        // Earliest available source is 1980.
+        first_year: 1980
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.on(1, 1, "L-Ewwel tas-Sena", "New Year's Day")
+    // Started in 1987 via Act LX of 1987.
+    if y.year >= 1987 {
+        y.on(2, 10, "Il-Festa tan-Nawfraġju ta' San Pawl", "Feast of Saint Paul's Shipwreck")
+    }
+    // Started in 1987 via Act LX of 1987.
+    if y.year >= 1987 {
+        y.on(3, 19, "Il-Festa ta' San Ġużepp", "Feast of Saint Joseph")
+    }
+    // Started in 1980 Act X of 1980.
+    // Not presented in 1987-1988
+    if y.year <= 1986 || y.year >= 1989 {
+        y.on(3, 31, "Jum il-Ħelsien", "Freedom Day")
+    }
+    y.good_friday("Il-Ġimgħa l-Kbira", "Good Friday")
+    y.on(5, 1, "Jum il-Ħaddiem", "Worker's Day")
+    // Start in 1989 via Act VIII of 1989.
+    if y.year >= 1989 {
+        y.on(6, 7, "Sette Giugno")
+    }
+    // Started in 1987 via Act LX of 1987.
+    if y.year >= 1987 {
+        y.on(6, 29, "Il-Festa ta' San Pietru u San Pawl", "Feast of Saint Peter and Saint Paul")
+    }
+    y.on(8, 15, "Il-Festa ta' Santa Marija", "Feast of the Assumption")
+    // Started in 1987 via Act LX of 1987.
+    // While this concides with Nativity Of Mary Day, the two are considered separate.
+    if y.year >= 1987 {
+        y.on(9, 8, "Jum il-Vitorja", "Victory Day")
+    }
+    // Started in 1987 via Act LX of 1987.
+    if y.year >= 1987 {
+        y.on(9, 21, "Jum l-Indipendenza", "Independence Day")
+    }
+    // Started in 1987 via Act LX of 1987.
+    if y.year >= 1987 {
+        y.on(12, 8, "Il-Festa tal-Immakulata Kunċizzjoni", "Feast of the Immaculate Conception")
+    }
+    y.on(12, 13, "Jum ir-Repubblika", "Republic Day")
+    y.on(12, 25, "Il-Milied", "Christmas Day")
+}

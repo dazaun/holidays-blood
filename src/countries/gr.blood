@@ -1,0 +1,37 @@
+/// Greece. The sources for the rules are listed in `holidays/countries/greece.py` of the original.
+namespace holidays.gr
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "GR"
+        name: "Greece"
+        first_year: 1901
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.easter_rule = .Orthodox
+    y.label_observed("%s (παρατηρήθηκε)", "%s (observed)")
+    y.observe_since(2017)
+    y.on(1, 1, "Πρωτοχρονιά", "New Year's Day")
+    y.on(1, 6, "Θεοφάνεια", "Epiphany")
+    y.clean_monday("Καθαρά Δευτέρα", "Green Monday")
+    y.on(3, 25, "Εικοστή Πέμπτη Μαρτίου", "Independence Day")
+    y.good_friday("Μεγάλη Παρασκευή", "Good Friday")
+    y.easter_monday("Δευτέρα του Πάσχα", "Easter Monday")
+    let easter_monday = y.last
+    y.pentecost_monday("Δευτέρα του Αγίου Πνεύματος", "Pentecost Monday")
+    // Moved out of Holy Week in 2024. On Easter Monday it goes to Tuesday.
+    if y.year == 2024 {
+        y.on(5, 7, "Εργατική Πρωτομαγιά", "Labor Day")
+    } else {
+        y.on(5, 1, "Εργατική Πρωτομαγιά", "Labor Day")
+        y.observe(if y.last == easter_monday { .MonToNextTue } else { .SatSunToNextWorkday })
+    }
+    y.on(8, 15, "Κοίμηση της Θεοτόκου", "Dormition of the Mother of God")
+    y.on(10, 28, "Ημέρα του Όχι", "Ohi Day")
+    y.on(12, 25, "Χριστούγεννα", "Christmas Day")
+    // Glorifying of the Mother of God.
+    y.on(12, 26, "Σύναξη της Υπεραγίας Θεοτόκου", "Glorifying Mother of God")
+}

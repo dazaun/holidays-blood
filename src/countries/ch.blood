@@ -1,0 +1,257 @@
+/// Switzerland. The sources for the rules are listed in `holidays/countries/switzerland.py` of the original.
+namespace holidays.ch
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "CH"
+        name: "Switzerland"
+        first_year: 1801
+        subdivisions: [
+            .{ code: "AG", aliases: ["Aargau"] },
+            .{ code: "AI", aliases: ["Appenzell Innerrhoden"] },
+            .{ code: "AR", aliases: ["Appenzell Ausserrhoden"] },
+            .{ code: "BE", aliases: ["Bern", "Berne"] },
+            .{ code: "BL", aliases: ["Basel-Landschaft"] },
+            .{ code: "BS", aliases: ["Basel-Stadt"] },
+            .{ code: "FR", aliases: ["Freiburg", "Fribourg"] },
+            .{ code: "GE", aliases: ["Genève"] },
+            .{ code: "GL", aliases: ["Glarus"] },
+            .{ code: "GR", aliases: ["Graubünden", "Grigioni", "Grischun"] },
+            .{ code: "JU", aliases: ["Jura"] },
+            .{ code: "LU", aliases: ["Luzern"] },
+            .{ code: "NE", aliases: ["Neuchâtel"] },
+            .{ code: "NW", aliases: ["Nidwalden"] },
+            .{ code: "OW", aliases: ["Obwalden"] },
+            .{ code: "SG", aliases: ["Sankt Gallen"] },
+            .{ code: "SH", aliases: ["Schaffhausen"] },
+            .{ code: "SO", aliases: ["Solothurn"] },
+            .{ code: "SZ", aliases: ["Schwyz"] },
+            .{ code: "TG", aliases: ["Thurgau"] },
+            .{ code: "TI", aliases: ["Ticino"] },
+            .{ code: "UR", aliases: ["Uri"] },
+            .{ code: "VD", aliases: ["Vaud"] },
+            .{ code: "VS", aliases: ["Valais", "Wallis"] },
+            .{ code: "ZG", aliases: ["Zug"] },
+            .{ code: "ZH", aliases: ["Zürich"] },
+            .{ code: "Stadt Zurich", aliases: ["Stadt Zürich"] },
+        ]
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.on(1, 1, "Neujahrstag", "New Year's Day")
+    y.ascension_day("Auffahrt", "Ascension Day")
+    y.on(8, 1, "Nationalfeiertag", "National Day")
+    y.on(12, 25, "Weihnachten", "Christmas Day")
+    subdivision_rules(mut y)
+}
+
+priv fn subdivision_rules(mut y: holidays.Year) {
+    match y.subdivision {
+        "AG" => {
+            y.on(1, 2, "Berchtoldstag", "Saint Berchtold's Day")
+            y.good_friday("Karfreitag", "Good Friday")
+            y.easter_monday("Ostermontag", "Easter Monday")
+            y.on(5, 1, "Tag der Arbeit", "Labor Day")
+            y.pentecost_monday("Pfingstmontag", "Pentecost Monday")
+            y.corpus_christi("Fronleichnam", "Corpus Christi")
+            y.on(8, 15, "Mariä Himmelfahrt", "Assumption Day")
+            y.on(11, 1, "Allerheiligen", "All Saints' Day")
+            y.on(12, 8, "Mariä Empfängnis", "Immaculate Conception")
+            y.on(12, 26, "Stephanstag", "Saint Stephen's Day")
+        }
+        "AR" => {
+            y.good_friday("Karfreitag", "Good Friday")
+            y.easter_monday("Ostermontag", "Easter Monday")
+            y.pentecost_monday("Pfingstmontag", "Pentecost Monday")
+            y.on(12, 26, "Stephanstag", "Saint Stephen's Day")
+            y.observe(.TueSatToNone)
+        }
+        "AI" => {
+            y.good_friday("Karfreitag", "Good Friday")
+            y.easter_monday("Ostermontag", "Easter Monday")
+            y.pentecost_monday("Pfingstmontag", "Pentecost Monday")
+            y.corpus_christi("Fronleichnam", "Corpus Christi")
+            y.on(8, 15, "Mariä Himmelfahrt", "Assumption Day")
+            y.on(11, 1, "Allerheiligen", "All Saints' Day")
+            y.on(12, 8, "Mariä Empfängnis", "Immaculate Conception")
+            y.on(12, 26, "Stephanstag", "Saint Stephen's Day")
+            y.observe(.TueSatToNone)
+        }
+        "BL" | "BS" | "SH" | "ZH" | "Stadt Zurich" => {
+            y.good_friday("Karfreitag", "Good Friday")
+            y.easter_monday("Ostermontag", "Easter Monday")
+            y.on(5, 1, "Tag der Arbeit", "Labor Day")
+            y.pentecost_monday("Pfingstmontag", "Pentecost Monday")
+            y.on(12, 26, "Stephanstag", "Saint Stephen's Day")
+            if y.subdivision == "Stadt Zurich" {
+                y.on(1, 2, "Berchtoldstag", "Saint Berchtold's Day")
+                // The shooting festival fills the second weekend of September.
+                if y.year >= 1899 {
+                    y.nth(2, .Sun, 9, "Knabenschiessen")
+                    y.add(std.time.add_days(y.nth_date(2, .Sun, 9), -1), "Knabenschiessen")
+                }
+            }
+        }
+        "BE" => {
+            y.on(1, 2, "Berchtoldstag", "Saint Berchtold's Day")
+            y.good_friday("Karfreitag", "Good Friday")
+            y.easter_monday("Ostermontag", "Easter Monday")
+            y.pentecost_monday("Pfingstmontag", "Pentecost Monday")
+            y.on(12, 26, "Stephanstag", "Saint Stephen's Day")
+        }
+        "FR" | "SO" => {
+            y.good_friday("Karfreitag", "Good Friday")
+        }
+        "GE" => {
+            y.good_friday("Karfreitag", "Good Friday")
+            y.easter_monday("Ostermontag", "Easter Monday")
+            y.pentecost_monday("Pfingstmontag", "Pentecost Monday")
+            y.add(std.time.add_days(y.nth_date(1, .Sun, 9), 4), "Genfer Bettag", "Genevan Fast")
+            y.on(12, 31, "Wiederherstellung der Republik", "Restoration Day")
+        }
+        "GL" => {
+            // Näfelser Fahrt (first Thursday in April but not in Holy Week)
+            if y.year >= 1835 {
+                let first = y.nth_date(1, .Thu, 4)
+                let in_holy_week = first == std.time.add_days(y.easter(), -3)
+                y.add(if in_holy_week { std.time.add_days(first, 7) } else { first }, "Näfelser Fahrt", "Battle of Naefels Victory Day")
+            }
+            y.good_friday("Karfreitag", "Good Friday")
+            y.easter_monday("Ostermontag", "Easter Monday")
+            y.pentecost_monday("Pfingstmontag", "Pentecost Monday")
+            y.on(11, 1, "Allerheiligen", "All Saints' Day")
+            y.on(12, 26, "Stephanstag", "Saint Stephen's Day")
+        }
+        "GR" => {
+            y.easter_monday("Ostermontag", "Easter Monday")
+            y.pentecost_monday("Pfingstmontag", "Pentecost Monday")
+            y.on(12, 26, "Stephanstag", "Saint Stephen's Day")
+        }
+        "JU" => {
+            y.on(1, 2, "Berchtoldstag", "Saint Berchtold's Day")
+            y.good_friday("Karfreitag", "Good Friday")
+            y.easter_monday("Ostermontag", "Easter Monday")
+            y.on(5, 1, "Tag der Arbeit", "Labor Day")
+            y.pentecost_monday("Pfingstmontag", "Pentecost Monday")
+            y.corpus_christi("Fronleichnam", "Corpus Christi")
+            y.on(6, 23, "Fest der Unabhängigkeit", "Independence Day")
+            y.on(8, 15, "Mariä Himmelfahrt", "Assumption Day")
+            y.on(11, 1, "Allerheiligen", "All Saints' Day")
+        }
+        "LU" => {
+            y.on(1, 2, "Berchtoldstag", "Saint Berchtold's Day")
+            y.good_friday("Karfreitag", "Good Friday")
+            y.easter_monday("Ostermontag", "Easter Monday")
+            y.pentecost_monday("Pfingstmontag", "Pentecost Monday")
+            y.corpus_christi("Fronleichnam", "Corpus Christi")
+            y.on(8, 15, "Mariä Himmelfahrt", "Assumption Day")
+            y.on(11, 1, "Allerheiligen", "All Saints' Day")
+            y.on(12, 8, "Mariä Empfängnis", "Immaculate Conception")
+            y.on(12, 26, "Stephanstag", "Saint Stephen's Day")
+        }
+        "NE" => {
+            // Jan 2 is public holiday only when it falls on Monday.
+            y.on(1, 2, "Berchtoldstag", "Saint Berchtold's Day")
+            y.observe(.MonOnly)
+            y.on(3, 1, "Jahrestag der Ausrufung der Republik", "Republic Day")
+            y.good_friday("Karfreitag", "Good Friday")
+            y.on(5, 1, "Tag der Arbeit", "Labor Day")
+            y.corpus_christi("Fronleichnam", "Corpus Christi")
+            y.on(12, 26, "Stephanstag", "Saint Stephen's Day")
+            y.observe(.MonOnly)
+        }
+        "NW" => {
+            y.on(3, 19, "Josefstag", "Saint Joseph's Day")
+            y.good_friday("Karfreitag", "Good Friday")
+            y.corpus_christi("Fronleichnam", "Corpus Christi")
+            y.on(8, 15, "Mariä Himmelfahrt", "Assumption Day")
+            y.on(11, 1, "Allerheiligen", "All Saints' Day")
+            y.on(12, 8, "Mariä Empfängnis", "Immaculate Conception")
+        }
+        "OW" => {
+            y.good_friday("Karfreitag", "Good Friday")
+            y.corpus_christi("Fronleichnam", "Corpus Christi")
+            y.on(8, 15, "Mariä Himmelfahrt", "Assumption Day")
+            y.on(9, 25, "Bruder Klaus", "Saint Nicholas of Flüe")
+            y.on(11, 1, "Allerheiligen", "All Saints' Day")
+            y.on(12, 8, "Mariä Empfängnis", "Immaculate Conception")
+        }
+        "SG" => {
+            y.good_friday("Karfreitag", "Good Friday")
+            y.easter_monday("Ostermontag", "Easter Monday")
+            y.pentecost_monday("Pfingstmontag", "Pentecost Monday")
+            y.on(11, 1, "Allerheiligen", "All Saints' Day")
+            y.on(12, 26, "Stephanstag", "Saint Stephen's Day")
+        }
+        "SZ" => {
+            y.on(1, 6, "Heilige Drei Könige", "Epiphany")
+            y.on(3, 19, "Josefstag", "Saint Joseph's Day")
+            y.good_friday("Karfreitag", "Good Friday")
+            y.easter_monday("Ostermontag", "Easter Monday")
+            y.pentecost_monday("Pfingstmontag", "Pentecost Monday")
+            y.corpus_christi("Fronleichnam", "Corpus Christi")
+            y.on(8, 15, "Mariä Himmelfahrt", "Assumption Day")
+            y.on(11, 1, "Allerheiligen", "All Saints' Day")
+            y.on(12, 8, "Mariä Empfängnis", "Immaculate Conception")
+            y.on(12, 26, "Stephanstag", "Saint Stephen's Day")
+        }
+        "TG" => {
+            y.on(1, 2, "Berchtoldstag", "Saint Berchtold's Day")
+            y.on(5, 1, "Tag der Arbeit", "Labor Day")
+            y.good_friday("Karfreitag", "Good Friday")
+            y.easter_monday("Ostermontag", "Easter Monday")
+            y.pentecost_monday("Pfingstmontag", "Pentecost Monday")
+            y.on(12, 26, "Stephanstag", "Saint Stephen's Day")
+        }
+        "TI" => {
+            y.on(1, 6, "Heilige Drei Könige", "Epiphany")
+            y.on(3, 19, "Josefstag", "Saint Joseph's Day")
+            y.easter_monday("Ostermontag", "Easter Monday")
+            y.on(5, 1, "Tag der Arbeit", "Labor Day")
+            y.pentecost_monday("Pfingstmontag", "Pentecost Monday")
+            y.corpus_christi("Fronleichnam", "Corpus Christi")
+            y.on(6, 29, "Peter und Paul", "Saints Peter and Paul")
+            y.on(8, 15, "Mariä Himmelfahrt", "Assumption Day")
+            y.on(11, 1, "Allerheiligen", "All Saints' Day")
+            y.on(12, 8, "Mariä Empfängnis", "Immaculate Conception")
+            y.on(12, 26, "Stephanstag", "Saint Stephen's Day")
+        }
+        "UR" => {
+            y.on(1, 6, "Heilige Drei Könige", "Epiphany")
+            y.on(3, 19, "Josefstag", "Saint Joseph's Day")
+            y.good_friday("Karfreitag", "Good Friday")
+            y.easter_monday("Ostermontag", "Easter Monday")
+            y.pentecost_monday("Pfingstmontag", "Pentecost Monday")
+            y.corpus_christi("Fronleichnam", "Corpus Christi")
+            y.on(8, 15, "Mariä Himmelfahrt", "Assumption Day")
+            y.on(11, 1, "Allerheiligen", "All Saints' Day")
+            y.on(12, 8, "Mariä Empfängnis", "Immaculate Conception")
+            y.on(12, 26, "Stephanstag", "Saint Stephen's Day")
+            y.observe(.TueSatToNone)
+        }
+        "VD" => {
+            y.on(1, 2, "Berchtoldstag", "Saint Berchtold's Day")
+            y.good_friday("Karfreitag", "Good Friday")
+            y.easter_monday("Ostermontag", "Easter Monday")
+            y.pentecost_monday("Pfingstmontag", "Pentecost Monday")
+            y.add(std.time.add_days(y.nth_date(3, .Sun, 9), 1), "Bettagsmontag", "Prayer Monday")
+        }
+        "VS" => {
+            y.on(3, 19, "Josefstag", "Saint Joseph's Day")
+            y.corpus_christi("Fronleichnam", "Corpus Christi")
+            y.on(8, 15, "Mariä Himmelfahrt", "Assumption Day")
+            y.on(11, 1, "Allerheiligen", "All Saints' Day")
+            y.on(12, 8, "Mariä Empfängnis", "Immaculate Conception")
+        }
+        "ZG" => {
+            y.good_friday("Karfreitag", "Good Friday")
+            y.corpus_christi("Fronleichnam", "Corpus Christi")
+            y.on(8, 15, "Mariä Himmelfahrt", "Assumption Day")
+            y.on(11, 1, "Allerheiligen", "All Saints' Day")
+            y.on(12, 8, "Mariä Empfängnis", "Immaculate Conception")
+        }
+        _ => {}
+    }
+}

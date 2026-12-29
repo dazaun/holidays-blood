@@ -1,0 +1,577 @@
+/// Spain. The sources for the rules are listed in `holidays/countries/spain.py` of the original.
+namespace holidays.es
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "ES"
+        name: "Spain"
+        // Monday following %s.
+        // Earliest available online sources for all of Spain's subdivisions.
+        first_year: 2008
+        subdivisions: [
+            .{ code: "AN", aliases: ["Andalucía"] },
+            .{ code: "AR", aliases: ["Aragón"] },
+            .{ code: "AS", aliases: ["Asturias"] },
+            .{ code: "CB", aliases: ["Cantabria"] },
+            .{ code: "CE", aliases: ["Ceuta"] },
+            .{ code: "CL", aliases: ["Castilla y León"] },
+            .{ code: "CM", aliases: ["Castilla-La Mancha"] },
+            .{ code: "CN", aliases: ["Canarias"] },
+            .{ code: "CT", aliases: ["Cataluña", "Catalunya"] },
+            .{ code: "EX", aliases: ["Extremadura"] },
+            .{ code: "GA", aliases: ["Galicia"] },
+            .{ code: "IB", aliases: ["Islas Baleares", "Illes Balears"] },
+            .{ code: "MC", aliases: ["Murcia"] },
+            .{ code: "MD", aliases: ["Madrid"] },
+            .{ code: "ML", aliases: ["Melilla"] },
+            .{ code: "NC", aliases: ["Navarra"] },
+            .{ code: "PV", aliases: ["País Vasco"] },
+            .{ code: "RI", aliases: ["La Rioja"] },
+            .{ code: "VC", aliases: ["Valenciana"] },
+            .{ code: "Barcelona" },
+        ]
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.label_observed("Lunes siguiente a %s", "Monday following %s")
+    // A national day on a Sunday is lost, unless the region moves it to Monday.
+    not_on_sunday(mut y, 1, 1, "Año Nuevo", "New Year's Day")
+    not_on_sunday(mut y, 1, 6, "Epifanía del Señor", "Epiphany")
+    y.good_friday("Viernes Santo", "Good Friday")
+    not_on_sunday(mut y, 5, 1, "Fiesta del Trabajo", "Labor Day")
+    not_on_sunday(mut y, 8, 15, "Asunción de la Virgen", "Assumption Day")
+    not_on_sunday(mut y, 10, 12, "Fiesta Nacional de España", "National Day")
+    not_on_sunday(mut y, 11, 1, "Todos los Santos", "All Saints' Day")
+    not_on_sunday(mut y, 12, 6, "Día de la Constitución Española", "Constitution Day")
+    not_on_sunday(mut y, 12, 8, "Inmaculada Concepción", "Immaculate Conception")
+    not_on_sunday(mut y, 12, 25, "Natividad del Señor", "Christmas Day")
+    subdivision_rules(mut y)
+}
+
+/// A day that goes to Monday when it is on a Sunday.
+priv fn moved(mut y: holidays.Year, month: std.time.Month, day: std.time.Day, name: str, english: str) {
+    y.on(month, day, name, english)
+    y.move_last(.SunToNextMon)
+}
+
+/// A day that is lost when it is on a Sunday.
+priv fn not_on_sunday(mut y: holidays.Year, month: std.time.Month, day: std.time.Day, name: str, english: str) {
+    y.on(month, day, name, english)
+    y.observe(.SunToNone)
+}
+
+/// The city adds two local days to those of Catalonia.
+priv fn barcelona(mut y: holidays.Year) {
+    if y.year <= 2011 { return }
+    match y.year {
+        2015 => y.on(6, 1, "Día de la Pascua Granada", "Pentecost Monday")
+        2023 => y.on(6, 5, "Día de la Pascua Granada", "Pentecost Monday")
+        _ => y.pentecost_monday("Día de la Pascua Granada", "Pentecost Monday")
+    }
+    moved(mut y, 9, 24, "Nuestra Señora de la Merced", "Our Lady of Mercy")
+    y.once(2016, 2, 12, "Santa Eulalia", "Saint Eulalia Day")
+    y.once_observed(2022, 9, 26, "Nuestra Señora de la Merced", "Our Lady of Mercy")
+}
+
+/// The feast of sacrifice in Ceuta and Melilla, on its first, second or third day. The cities chose
+/// another date than the calendar of Mecca in some years.
+priv fn eid_al_adha(mut y: holidays.Year, day: i64, name: str) {
+    let dates: Vec<std.time.Date> = match y.year {
+        2010 => [y.date(11, 17)]
+        2012 => [y.date(10, 25)]
+        2015 => [y.date(9, 25)]
+        2016 => [y.date(9, 12)]
+        2018 => [y.date(8, 22)]
+        2019 => [y.date(8, 12)]
+        2023 => [y.date(6, 29)]
+        2024 => [y.date(6, 17)]
+        _ => holidays.eid_al_adha(y.year)
+    }
+    eid(mut y, dates, day, name, "Eid al-Adha")
+}
+
+/// The end of Ramadan in Ceuta and Melilla.
+priv fn eid_al_fitr(mut y: holidays.Year, day: i64, name: str) {
+    let dates: Vec<std.time.Date> = match y.year {
+        2022 => [y.date(5, 3)]
+        2025 => [y.date(3, 31)]
+        _ => holidays.eid_al_fitr(y.year)
+    }
+    eid(mut y, dates, day, name, "Eid al-Fitr")
+}
+
+/// The cities have published the dates up to 2026; the names say so of the later ones.
+priv fn eid(mut y: holidays.Year, dates: Vec<std.time.Date>, day: i64, name: str, english: str) {
+    for first in dates {
+        let date = std.time.add_days(first, day - 1)
+        if y.year <= 2026 {
+            y.add(date, name, english)
+        } else {
+            y.add(date, "$name (estimado)", "$english (estimated)")
+        }
+    }
+}
+
+priv fn subdivision_rules(mut y: holidays.Year) {
+    match y.subdivision {
+        "AN" => {
+            moved(mut y, 1, 1, "Año Nuevo", "New Year's Day")
+            moved(mut y, 1, 6, "Epifanía del Señor", "Epiphany")
+            moved(mut y, 2, 28, "Día de Andalucía", "Andalusia Day")
+            y.holy_thursday("Jueves Santo", "Maundy Thursday")
+            moved(mut y, 5, 1, "Fiesta del Trabajo", "Labor Day")
+            moved(mut y, 8, 15, "Asunción de la Virgen", "Assumption Day")
+            moved(mut y, 10, 12, "Fiesta Nacional de España", "National Day")
+            moved(mut y, 11, 1, "Todos los Santos", "All Saints' Day")
+            moved(mut y, 12, 6, "Día de la Constitución Española", "Constitution Day")
+            moved(mut y, 12, 8, "Inmaculada Concepción", "Immaculate Conception")
+            moved(mut y, 12, 25, "Natividad del Señor", "Christmas Day")
+        }
+        "AR" => {
+            moved(mut y, 1, 1, "Año Nuevo", "New Year's Day")
+            moved(mut y, 1, 6, "Epifanía del Señor", "Epiphany")
+            y.holy_thursday("Jueves Santo", "Maundy Thursday")
+            moved(mut y, 4, 23, "Día de San Jorge", "Saint George's Day")
+            moved(mut y, 5, 1, "Fiesta del Trabajo", "Labor Day")
+            moved(mut y, 8, 15, "Asunción de la Virgen", "Assumption Day")
+            moved(mut y, 10, 12, "Fiesta Nacional de España", "National Day")
+            moved(mut y, 11, 1, "Todos los Santos", "All Saints' Day")
+            moved(mut y, 12, 6, "Día de la Constitución Española", "Constitution Day")
+            moved(mut y, 12, 8, "Inmaculada Concepción", "Immaculate Conception")
+            moved(mut y, 12, 25, "Natividad del Señor", "Christmas Day")
+        }
+        "AS" => {
+            moved(mut y, 1, 1, "Año Nuevo", "New Year's Day")
+            moved(mut y, 1, 6, "Epifanía del Señor", "Epiphany")
+            y.holy_thursday("Jueves Santo", "Maundy Thursday")
+            moved(mut y, 5, 1, "Fiesta del Trabajo", "Labor Day")
+            moved(mut y, 8, 15, "Asunción de la Virgen", "Assumption Day")
+            moved(mut y, 9, 8, "Día de Asturias", "Asturias Day")
+            moved(mut y, 10, 12, "Fiesta Nacional de España", "National Day")
+            moved(mut y, 11, 1, "Todos los Santos", "All Saints' Day")
+            moved(mut y, 12, 6, "Día de la Constitución Española", "Constitution Day")
+            moved(mut y, 12, 8, "Inmaculada Concepción", "Immaculate Conception")
+            moved(mut y, 12, 25, "Natividad del Señor", "Christmas Day")
+        }
+        "CB" => {
+            if y.year == 2013 {
+                moved(mut y, 1, 6, "Epifanía del Señor", "Epiphany")
+            }
+            if y.year != 2018 {
+                y.holy_thursday("Jueves Santo", "Maundy Thursday")
+            }
+            // Add when Cantabria Institutions Day is on Sunday.
+            if std.time.weekday(y.date(7, 28)) is .Sun || y.year is 2015 | 2020 {
+                y.easter_monday("Lunes de Pascua", "Easter Monday")
+            }
+            if y.year == 2011 {
+                moved(mut y, 5, 1, "Fiesta del Trabajo", "Labor Day")
+            }
+            // Add when Our Lady of Bien Aparecida is on Sunday.
+            if std.time.weekday(y.date(9, 15)) is .Sun || y.year is 2012 | 2014 {
+                y.on(7, 25, "Santiago Apóstol", "Saint James' Day")
+            }
+            if !(y.year is 2012 | 2015) {
+                not_on_sunday(mut y, 7, 28, "Día de las Instituciones de Cantabria", "Cantabria Institutions Day")
+            }
+            not_on_sunday(mut y, 9, 15, "La Bien Aparecida", "Our Lady of Bien Aparecida")
+            if y.year == 2008 {
+                moved(mut y, 10, 12, "Fiesta Nacional de España", "National Day")
+            }
+            if y.year == 2015 {
+                moved(mut y, 11, 1, "Todos los Santos", "All Saints' Day")
+            }
+            if y.year == 2009 || y.year >= 2026 {
+                moved(mut y, 12, 6, "Día de la Constitución Española", "Constitution Day")
+            }
+            if y.year == 2019 {
+                moved(mut y, 12, 8, "Inmaculada Concepción", "Immaculate Conception")
+            }
+            if y.year >= 2016 {
+                moved(mut y, 12, 25, "Natividad del Señor", "Christmas Day")
+            }
+        }
+        "CE" => {
+            if y.year == 2012 {
+                moved(mut y, 1, 1, "Año Nuevo", "New Year's Day")
+            }
+            moved(mut y, 1, 6, "Epifanía del Señor", "Epiphany")
+            y.holy_thursday("Jueves Santo", "Maundy Thursday")
+            if y.year == 2011 {
+                moved(mut y, 5, 1, "Fiesta del Trabajo", "Labor Day")
+            }
+            moved(mut y, 6, 13, "San Antonio", "Saint Anthony's Day")
+            if y.year >= 2022 {
+                y.on(8, 5, "Nuestra Señora de África", "Santa Maria of Africa")
+            }
+            if !(y.year is 2011 | 2015 | 2025) {
+                not_on_sunday(mut y, 9, 2, "Día de Ceuta", "Ceuta Day")
+            }
+            if y.year <= 2014 {
+                moved(mut y, 10, 12, "Fiesta Nacional de España", "National Day")
+            }
+            if y.year <= 2015 {
+                moved(mut y, 11, 1, "Todos los Santos", "All Saints' Day")
+            }
+            if y.year <= 2020 {
+                moved(mut y, 12, 6, "Día de la Constitución Española", "Constitution Day")
+            }
+            if y.year == 2013 {
+                moved(mut y, 12, 8, "Inmaculada Concepción", "Immaculate Conception")
+            }
+            if y.year <= 2016 {
+                moved(mut y, 12, 25, "Natividad del Señor", "Christmas Day")
+            }
+            if y.year == 2023 {
+                eid_al_fitr(mut y, 2, "Fiesta de Culminación del Ramadán-Eidul Fitr")
+            } else if y.year >= 2022 {
+                eid_al_fitr(mut y, 1, "Fiesta de Culminación del Ramadán-Eidul Fitr")
+            }
+            if y.year == 2011 {
+                eid_al_adha(mut y, 2, "Fiesta del Sacrificio-Eidul Adha")
+            } else if y.year is 2012 | 2014 {
+                eid_al_adha(mut y, 3, "Fiesta del Sacrificio-Eidul Adha")
+            } else if y.year >= 2010 {
+                eid_al_adha(mut y, 1, "Fiesta del Sacrificio-Eidul Adha")
+            }
+        }
+        "CL" => {
+            if y.year >= 2017 {
+                moved(mut y, 1, 1, "Año Nuevo", "New Year's Day")
+            }
+            moved(mut y, 1, 6, "Epifanía del Señor", "Epiphany")
+            if y.year is 2009 | 2010 | 2012 {
+                y.on(3, 19, "San José", "Saint Joseph's Day")
+            }
+            y.holy_thursday("Jueves Santo", "Maundy Thursday")
+            if y.year != 2023 {
+                moved(mut y, 4, 23, "Fiesta de Castilla y León", "Castile and León Day")
+            }
+            if y.year >= 2016 {
+                moved(mut y, 5, 1, "Fiesta del Trabajo", "Labor Day")
+            }
+            if y.year is 2011 | 2023 {
+                y.on(7, 25, "Santiago Apóstol", "Saint James' Day")
+            }
+            if y.year >= 2021 {
+                moved(mut y, 8, 15, "Asunción de la Virgen", "Assumption Day")
+            }
+            moved(mut y, 10, 12, "Fiesta Nacional de España", "National Day")
+            moved(mut y, 11, 1, "Todos los Santos", "All Saints' Day")
+            if y.year >= 2015 {
+                moved(mut y, 12, 6, "Día de la Constitución Española", "Constitution Day")
+            }
+            moved(mut y, 12, 8, "Inmaculada Concepción", "Immaculate Conception")
+            moved(mut y, 12, 25, "Natividad del Señor", "Christmas Day")
+        }
+        "CM" => {
+            if y.year <= 2013 {
+                moved(mut y, 1, 6, "Epifanía del Señor", "Epiphany")
+            }
+            if y.year is 2008 | 2009 | 2010 | 2011 | 2020 {
+                y.on(3, 19, "San José", "Saint Joseph's Day")
+            }
+            y.holy_thursday("Jueves Santo", "Maundy Thursday")
+            if y.year is 2014 | 2015 | 2019 | 2020 | 2026 {
+                y.easter_monday("Lunes de Pascua", "Easter Monday")
+            }
+            if !(y.year is 2009 | 2010 | 2018) {
+                y.corpus_christi("Corpus Christi")
+            }
+            y.on(5, 31, "Día de Castilla-La Mancha", "Castilla-La Mancha Day")
+            if y.year <= 2009 {
+                y.move_unlabelled(.SunToNextMon)
+            } else {
+                y.observe(.SunToNone)
+            }
+            if y.year >= 2026 {
+                moved(mut y, 11, 1, "Todos los Santos", "All Saints' Day")
+            }
+            if y.year <= 2015 {
+                moved(mut y, 12, 6, "Día de la Constitución Española", "Constitution Day")
+            }
+            if y.year >= 2016 {
+                moved(mut y, 12, 25, "Natividad del Señor", "Christmas Day")
+            }
+        }
+        "CN" => {
+            moved(mut y, 1, 6, "Epifanía del Señor", "Epiphany")
+            y.holy_thursday("Jueves Santo", "Maundy Thursday")
+            if y.year == 2016 {
+                moved(mut y, 5, 1, "Fiesta del Trabajo", "Labor Day")
+            }
+            if y.year != 2021 {
+                moved(mut y, 5, 30, "Día de Canarias", "Day of the Canary Islands")
+            }
+            if y.year >= 2021 {
+                moved(mut y, 8, 15, "Asunción de la Virgen", "Assumption Day")
+            }
+            if y.year == 2015 || y.year >= 2026 {
+                moved(mut y, 11, 1, "Todos los Santos", "All Saints' Day")
+            }
+            if y.year is 2009 | 2020 {
+                moved(mut y, 12, 6, "Día de la Constitución Española", "Constitution Day")
+            }
+            if y.year == 2011 || y.year >= 2022 {
+                moved(mut y, 12, 25, "Natividad del Señor", "Christmas Day")
+            }
+        }
+        "CT" | "Barcelona" => {
+            y.easter_monday("Lunes de Pascua", "Easter Monday")
+            // Add when Labor Day or Christmas Day falls on Sunday.
+            if std.time.weekday(y.date(5, 1)) is .Sun {
+                y.pentecost_monday("Día de la Pascua Granada", "Pentecost Monday")
+            }
+            not_on_sunday(mut y, 6, 24, "San Juan", "Saint John the Baptist")
+            not_on_sunday(mut y, 9, 11, "Fiesta Nacional de Cataluña", "National Day of Catalonia")
+            not_on_sunday(mut y, 12, 26, "San Esteban", "Saint Stephen's Day")
+            if y.subdivision == "Barcelona" { barcelona(mut y) }
+        }
+        "EX" => {
+            if y.year == 2012 {
+                moved(mut y, 1, 1, "Año Nuevo", "New Year's Day")
+            }
+            moved(mut y, 1, 6, "Epifanía del Señor", "Epiphany")
+            if y.year is 2023 | 2024 {
+                y.carnival_tuesday("Martes de Carnaval", "Shrove Tuesday")
+            }
+            if y.year is 2010 | 2017 | 2021 {
+                moved(mut y, 3, 19, "San José", "Saint Joseph's Day")
+            }
+            y.holy_thursday("Jueves Santo", "Maundy Thursday")
+            moved(mut y, 5, 1, "Fiesta del Trabajo", "Labor Day")
+            if y.year != 2024 {
+                moved(mut y, 9, 8, "Día de Extremadura", "Extremadura Day")
+            }
+            moved(mut y, 10, 12, "Fiesta Nacional de España", "National Day")
+            moved(mut y, 11, 1, "Todos los Santos", "All Saints' Day")
+            moved(mut y, 12, 6, "Día de la Constitución Española", "Constitution Day")
+            moved(mut y, 12, 8, "Inmaculada Concepción", "Immaculate Conception")
+            moved(mut y, 12, 25, "Natividad del Señor", "Christmas Day")
+        }
+        "GA" => {
+            if y.year is 2008 | 2009 | 2010 | 2011 | 2019 | 2020 | 2021 | 2026 {
+                moved(mut y, 3, 19, "San José", "Saint Joseph's Day")
+            }
+            y.holy_thursday("Jueves Santo", "Maundy Thursday")
+            not_on_sunday(mut y, 5, 17, "Día de las Letras Gallegas", "Galician Literature Day")
+            if y.year is 2013 | 2016 | 2020 | 2022 | 2026 {
+                y.on(6, 24, "San Juan", "Saint John the Baptist")
+            }
+            not_on_sunday(mut y, 7, 25, "Día Nacional de Galicia", "Galician National Day")
+            if y.year == 2015 {
+                moved(mut y, 11, 1, "Todos los Santos", "All Saints' Day")
+            }
+            if y.year == 2009 {
+                moved(mut y, 12, 6, "Día de la Constitución Española", "Constitution Day")
+            }
+            y.once(2015, 3, 20, "Día siguiente a San José", "Day following Saint Joseph's Day")
+        }
+        "IB" => {
+            y.on(3, 1, "Día de las Islas Baleares", "Day of the Balearic Islands")
+            if y.year >= 2026 {
+                y.move_last(.SunToNextMon)
+            } else {
+                y.observe(.SunToNone)
+            }
+            y.holy_thursday("Jueves Santo", "Maundy Thursday")
+            if !(y.year is 2014 | 2025) {
+                y.easter_monday("Lunes de Pascua", "Easter Monday")
+            }
+            if y.year == 2008 {
+                moved(mut y, 10, 12, "Fiesta Nacional de España", "National Day")
+            }
+            if y.year == 2015 {
+                moved(mut y, 11, 1, "Todos los Santos", "All Saints' Day")
+            }
+            if y.year <= 2020 {
+                moved(mut y, 12, 6, "Día de la Constitución Española", "Constitution Day")
+            }
+            moved(mut y, 12, 25, "Natividad del Señor", "Christmas Day")
+            if y.year is 2008 | 2009 | 2013 | 2014 | 2019 | 2020 | 2025 | 2026 {
+                y.on(12, 26, "San Esteban", "Saint Stephen's Day")
+            }
+        }
+        "MC" => {
+            if y.year >= 2017 {
+                moved(mut y, 1, 1, "Año Nuevo", "New Year's Day")
+            }
+            if y.year >= 2013 {
+                moved(mut y, 1, 6, "Epifanía del Señor", "Epiphany")
+            }
+            if y.year != 2022 {
+                not_on_sunday(mut y, 3, 19, "San José", "Saint Joseph's Day")
+            }
+            y.holy_thursday("Jueves Santo", "Maundy Thursday")
+            if y.year == 2011 || y.year >= 2022 {
+                moved(mut y, 5, 1, "Fiesta del Trabajo", "Labor Day")
+            }
+            if !(y.year is 2013 | 2024) {
+                moved(mut y, 6, 9, "Día de la Región de Murcia", "Murcia Day")
+            }
+            if y.year == 2008 {
+                moved(mut y, 10, 12, "Fiesta Nacional de España", "National Day")
+            }
+            moved(mut y, 12, 6, "Día de la Constitución Española", "Constitution Day")
+            if y.year == 2013 || y.year >= 2024 {
+                moved(mut y, 12, 8, "Inmaculada Concepción", "Immaculate Conception")
+            }
+            if y.year >= 2016 {
+                moved(mut y, 12, 25, "Natividad del Señor", "Christmas Day")
+            }
+        }
+        "MD" => {
+            moved(mut y, 1, 6, "Epifanía del Señor", "Epiphany")
+            // Add when New Year's Day, Assumption Day, or All Saints' Day (until 2015) falls on Sunday.
+            if std.time.weekday(y.date(1, 1)) is .Sun || std.time.weekday(y.date(8, 15)) is .Sun || (y.year <= 2015 && std.time.weekday(y.date(11, 1)) is .Sun) {
+                moved(mut y, 3, 19, "San José", "Saint Joseph's Day")
+            }
+            y.holy_thursday("Jueves Santo", "Maundy Thursday")
+            if y.year != 2010 {
+                moved(mut y, 5, 2, "Fiesta de la Comunidad de Madrid", "Madrid Day")
+            }
+            if y.year is 2009 | 2010 | 2011 | 2014 {
+                y.corpus_christi("Corpus Christi")
+            }
+            // Add when Labor Day falls on Sunday.
+            if std.time.weekday(y.date(5, 1)) is .Sun || y.year is 2008 | 2024 | 2025 {
+                y.on(7, 25, "Santiago Apóstol", "Saint James' Day")
+            }
+            if y.year >= 2020 {
+                moved(mut y, 11, 1, "Todos los Santos", "All Saints' Day")
+                moved(mut y, 12, 6, "Día de la Constitución Española", "Constitution Day")
+            }
+            if y.year == 2019 {
+                moved(mut y, 12, 8, "Inmaculada Concepción", "Immaculate Conception")
+            }
+            if y.year >= 2016 {
+                moved(mut y, 12, 25, "Natividad del Señor", "Christmas Day")
+            }
+            y.once(2013, 3, 18, "Traslado de San José", "Saint Joseph's Day Transfer")
+        }
+        "ML" => {
+            if y.year == 2017 {
+                moved(mut y, 1, 1, "Año Nuevo", "New Year's Day")
+            }
+            moved(mut y, 1, 6, "Epifanía del Señor", "Epiphany")
+            if y.year is 2020 | 2021 | 2023 {
+                y.on(3, 13, "Estatuto de Autonomía de la Ciudad de Melilla", "Statute of Autonomy of Melilla Day")
+            }
+            if y.year <= 2016 {
+                y.on(3, 19, "San José", "Saint Joseph's Day")
+            }
+            y.holy_thursday("Jueves Santo", "Maundy Thursday")
+            if y.year != 2024 {
+                moved(mut y, 9, 8, "Día de Nuestra Señora la Virgen de la Victoria", "Day of Our Lady of Victory")
+            }
+            if y.year != 2023 {
+                moved(mut y, 9, 17, "Día de Melilla", "Melilla Day")
+            }
+            if y.year == 2008 {
+                moved(mut y, 10, 12, "Fiesta Nacional de España", "National Day")
+            }
+            if y.year == 2009 {
+                moved(mut y, 11, 1, "Todos los Santos", "All Saints' Day")
+            }
+            moved(mut y, 12, 6, "Día de la Constitución Española", "Constitution Day")
+            if y.year >= 2019 {
+                moved(mut y, 12, 8, "Inmaculada Concepción", "Immaculate Conception")
+            }
+            moved(mut y, 12, 25, "Natividad del Señor", "Christmas Day")
+            if y.year >= 2022 {
+                eid_al_fitr(mut y, 1, "Fiesta del Eid Fitr")
+            }
+            if y.year is 2011 | 2012 | 2021 {
+                eid_al_adha(mut y, 2, "Fiesta del Sacrificio-Aid Al Adha")
+            } else if y.year == 2022 {
+                eid_al_adha(mut y, 3, "Fiesta del Sacrificio-Aid Al Adha")
+            } else if y.year >= 2010 {
+                eid_al_adha(mut y, 1, "Fiesta del Sacrificio-Aid Al Adha")
+            }
+        }
+        "NC" => {
+            if y.year >= 2013 {
+                moved(mut y, 1, 6, "Epifanía del Señor", "Epiphany")
+            }
+            if y.year is 2008 | 2009 | 2010 | 2012 | 2014 | 2015 | 2019 | 2020 | 2021 | 2026 {
+                y.on(3, 19, "San José", "Saint Joseph's Day")
+            }
+            y.holy_thursday("Jueves Santo", "Maundy Thursday")
+            y.easter_monday("Lunes de Pascua", "Easter Monday")
+            if y.year is 2008 | 2009 | 2011 | 2013 | 2015 | 2016 | 2017 | 2022 | 2023 | 2024 | 2025 {
+                y.on(7, 25, "Santiago Apóstol", "Saint James' Day")
+            }
+            if y.year >= 2026 {
+                moved(mut y, 11, 1, "Todos los Santos", "All Saints' Day")
+            }
+            moved(mut y, 12, 3, "San Francisco Javier", "Saint Francis Xavier's Day")
+            if y.year == 2020 {
+                moved(mut y, 12, 6, "Día de la Constitución Española", "Constitution Day")
+            }
+            moved(mut y, 12, 25, "Natividad del Señor", "Christmas Day")
+        }
+        "PV" => {
+            // Add when Epiphany (non-País Vasco Day years), Assumption Day,
+            // or All Saints' Day falls on Sunday.
+            if ((y.year <= 2010 || y.year >= 2015) && std.time.weekday(y.date(1, 6)) is .Sun) || std.time.weekday(y.date(8, 15)) is .Sun || std.time.weekday(y.date(11, 1)) is .Sun {
+                y.on(3, 19, "San José", "Saint Joseph's Day")
+            }
+            y.holy_thursday("Jueves Santo", "Maundy Thursday")
+            y.easter_monday("Lunes de Pascua", "Easter Monday")
+            if !(y.year is 2012 | 2014 | 2018) {
+                not_on_sunday(mut y, 7, 25, "Santiago Apóstol", "Saint James' Day")
+            }
+            if y.between(2011, 2014) {
+                y.on(10, 25, "Día del País Vasco", "País Vasco Day")
+            }
+            y.once(2016, 10, 7, "80 Aniversario del primer Gobierno Vasco", "80th Anniversary of the first Basque Government")
+            y.once(2022, 9, 6, "V Centenario Vuelta al Mundo", "V Centennial of the Circumnavigation of the World")
+        }
+        "RI" => {
+            if y.year is 2009 | 2010 | 2012 {
+                y.on(3, 19, "San José", "Saint Joseph's Day")
+            }
+            y.holy_thursday("Jueves Santo", "Maundy Thursday")
+            if !(y.year is 2009 | 2010 | 2012 | 2018) {
+                y.easter_monday("Lunes de Pascua", "Easter Monday")
+            }
+            moved(mut y, 6, 9, "Día de La Rioja", "La Rioja Day")
+            // Add when Christmas Day (until 2016) falls on Sunday.
+            if (y.year <= 2016 && std.time.weekday(y.date(12, 25)) is .Sun) || y.year == 2008 {
+                y.on(7, 25, "Santiago Apóstol", "Saint James' Day")
+            }
+            moved(mut y, 12, 6, "Día de la Constitución Española", "Constitution Day")
+            if y.year <= 2019 {
+                moved(mut y, 12, 8, "Inmaculada Concepción", "Immaculate Conception")
+            }
+            if y.year >= 2022 {
+                moved(mut y, 12, 25, "Natividad del Señor", "Christmas Day")
+            }
+        }
+        "VC" => {
+            not_on_sunday(mut y, 3, 19, "San José", "Saint Joseph's Day")
+            // Add when Saint Joseph's Day (until 2017) or Valencian Community Day falls on Sunday.
+            if (y.year <= 2017 && std.time.weekday(y.date(3, 19)) is .Sun) || std.time.weekday(y.date(10, 9)) is .Sun || y.year is 2008 | 2009 {
+                y.holy_thursday("Jueves Santo", "Maundy Thursday")
+            }
+            y.easter_monday("Lunes de Pascua", "Easter Monday")
+            if y.year == 2011 {
+                moved(mut y, 5, 1, "Fiesta del Trabajo", "Labor Day")
+            }
+            if y.year >= 2019 {
+                y.on(6, 24, "San Juan", "Saint John the Baptist")
+            }
+            not_on_sunday(mut y, 10, 9, "Día de la Comunidad Valenciana", "Valencian Community Day")
+            if y.year == 2015 {
+                moved(mut y, 12, 6, "Día de la Constitución Española", "Constitution Day")
+            }
+            if y.year == 2016 {
+                moved(mut y, 12, 25, "Natividad del Señor", "Christmas Day")
+            }
+            y.once(2013, 3, 18, "Lunes de Fallas", "The Fallas")
+        }
+        _ => {}
+    }
+}

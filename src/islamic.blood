@@ -1,0 +1,32 @@
+/// The two great feasts of the Islamic calendar.
+///
+/// A month begins when the calendar of Umm al-Qura, made in Mecca, says that the new moon is there.
+/// No short rule gives these dates, so this is data of the original: from one feast to the next it is
+/// 354 or 355 days, written here as the last digit.
+namespace holidays
+
+/// Eid al-Adha, the feast of sacrifice on the 10th day of the 12th month, from December 8th, 2008.
+priv const ADHA_YEARS: str = "4455444454554444554544454544454545444545544445454445455444454544454545444545544445545444545444"
+
+/// Eid al-Fitr, the first day after Ramadan, from October 1st, 2008.
+priv const FITR_YEARS: str = "45454445454544454544454545444455444455454445455444455444544554444545444545544445545444545454445"
+
+/// Eid al-Adha in a Gregorian year from 2009 to 2099: none, one or two days.
+pub fn eid_al_adha(year: i32) -> Vec<std.time.Date> {
+    feasts(year, std.time.Date { year: 2008, month: 12, day: 8 }, ADHA_YEARS)
+}
+
+/// Eid al-Fitr in a Gregorian year from 2009 to 2100: none, one or two days.
+pub fn eid_al_fitr(year: i32) -> Vec<std.time.Date> {
+    feasts(year, std.time.Date { year: 2008, month: 10, day: 1 }, FITR_YEARS)
+}
+
+priv fn feasts(year: i32, first: std.time.Date, years: str) -> Vec<std.time.Date> {
+    let found: Vec<std.time.Date> = []
+    let date = first
+    for i in 0..years.len() {
+        date = std.time.add_days(date, 350 + (years.byte(i) - '0').to_i64())
+        if date.year == year { found.push(date) }
+    }
+    found
+}

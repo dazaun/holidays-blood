@@ -1,0 +1,30 @@
+/// Iceland. The sources for the rules are listed in `holidays/countries/iceland.py` of the original.
+namespace holidays.is
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "IS"
+        name: "Iceland"
+        first_year: 1901
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.on(1, 1, "Nýársdagur", "New Year's Day")
+    y.holy_thursday("Skírdagur", "Maundy Thursday")
+    y.good_friday("Föstudagurinn langi", "Good Friday")
+    y.easter_sunday("Páskadagur", "Easter Sunday")
+    y.easter_monday("Annar í páskum", "Easter Monday")
+    y.weekday_from(.Thu, 4, 19, "Sumardagurinn fyrsti", "First Day of Summer")
+    y.on(5, 1, "Verkalýðsdagurinn", "Labor Day")
+    y.ascension_day("Uppstigningardagur", "Ascension Day")
+    y.pentecost("Hvítasunnudagur", "Pentecost")
+    y.pentecost_monday("Annar í hvítasunnu", "Pentecost Monday")
+    y.on(6, 17, "Þjóðhátíðardagurinn", "National Day")
+    if y.year >= 1983 {
+        y.nth(1, .Mon, 8, "Frídagur verslunarmanna", "Commerce Day")
+    }
+    y.on(12, 25, "Jóladagur", "Christmas Day")
+    y.on(12, 26, "Annar í jólum", "Second Day of Christmas")
+}

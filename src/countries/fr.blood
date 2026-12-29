@@ -1,0 +1,199 @@
+/// France. The sources for the rules are listed in `holidays/countries/france.py` of the original.
+namespace holidays.fr
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "FR"
+        name: "France"
+        // Arrêté du 29 germinal an X (April 19th, 1802),
+        // Reaffirmed by Article 42 de la loi du 9 décembre 1905.
+        first_year: 1803
+        subdivisions: [
+            .{ code: "57", aliases: ["Moselle"] },
+            .{ code: "6AE", aliases: ["Alsace"] },
+            .{ code: "971", aliases: ["GP", "GUA", "Guadeloupe"] },
+            .{ code: "972", aliases: ["MQ", "Martinique"] },
+            .{ code: "973", aliases: ["GY", "Guyane"] },
+            .{ code: "974", aliases: ["RE", "LRE", "La Réunion"] },
+            .{ code: "976", aliases: ["YT", "MAY", "Mayotte"] },
+            .{ code: "BL", aliases: ["Saint-Barthélemy"] },
+            .{ code: "MF", aliases: ["Saint-Martin"] },
+            .{ code: "NC", aliases: ["Nouvelle-Calédonie"] },
+            .{ code: "PF", aliases: ["Polynésie Française"] },
+            .{ code: "PM", aliases: ["Saint-Pierre-et-Miquelon"] },
+            .{ code: "TF", aliases: ["Terres australes françaises"] },
+            .{ code: "WF", aliases: ["Wallis-et-Futuna"] },
+            .{ code: "Zone A" },
+            .{ code: "Zone B" },
+            .{ code: "Zone C" },
+        ]
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    // Established on March 28th, 1810.
+    if y.year >= 1811 {
+        y.on(1, 1, "Jour de l'an", "New Year's Day")
+    }
+    // Established on March 8th, 1886.
+    if y.year >= 1886 {
+        y.easter_monday("Lundi de Pâques", "Easter Monday")
+        // Removed on June 30th, 2004.
+        // Readded on April 16th, 2008.
+        if !(y.year is 2005 | 2006 | 2007) {
+            y.pentecost_monday("Lundi de Pentecôte", "Pentecost Monday")
+        }
+    }
+    // Made unofficial public holiday with no name on April 23rd, 1919.
+    // Included in official list by Vichy France with new name on April 24th, 1941.
+    // Confirmed for 1946 with no name on April 26th, 1946.
+    // Added annually from 1947 onwards with no name on April 30th, 1947.
+    // Got its current name on April 29th, 1948.
+    if y.year >= 1919 {
+        if y.year >= 1948 {
+            y.on(5, 1, "Fête du Travail", "Labor Day")
+        } else if y.between(1941, 1945) {
+            y.on(5, 1, "Fête du Travail et de la Concorde sociale", "Labor and Social Concord Day")
+        } else {
+            y.on(5, 1, "1er mai", "May Day")
+        }
+    }
+    // Commemorated on May 7th, 1946 as 1st Sunday after May 7th.
+    // Upgraded to Public Holiday on May 8th directly on March 20th, 1953.
+    // Removed from 1960 onwards per April 11th, 1959 decree.
+    // Readded on October 2nd, 1981.
+    if y.between(1953, 1959) || y.year >= 1982 {
+        y.on(5, 8, "Fête de la Victoire", "Victory Day")
+    }
+    y.ascension_day("Ascension", "Ascension Day")
+    // Established on July 6th, 1880.
+    if y.year >= 1880 {
+        y.on(7, 14, "Fête nationale", "National Day")
+    }
+    y.on(8, 15, "Assomption", "Assumption Day")
+    y.on(11, 1, "Toussaint", "All Saints' Day")
+    // Established on October 24th, 1922.
+    if y.year >= 1922 {
+        y.on(11, 11, "Armistice", "Armistice Day")
+    }
+    y.on(12, 25, "Noël", "Christmas Day")
+    subdivision_rules(mut y)
+}
+
+priv fn subdivision_rules(mut y: holidays.Year) {
+    match y.subdivision {
+        "57" | "6AE" => {
+            // Established on August 16th, 1892.
+            if y.year >= 1893 {
+                y.good_friday("Vendredi saint", "Good Friday")
+            }
+            // Established on August 16th, 1892.
+            if y.year >= 1892 {
+                y.on(12, 26, "Saint-Étienne", "Saint Stephen's Day")
+            }
+        }
+        "971" => {
+            y.good_friday("Vendredi saint", "Good Friday")
+            y.easter_plus(-24, "Mi-Carême", "Mi-Careme")
+            // Provision for Public Holidays decreed on June 30th, 1983.
+            // Date for each DOM declared on November 23rd, 1983.
+            // Victor Schoelcher Day is based on June 30th, 1983 provision.
+            if y.year >= 1984 {
+                y.on(5, 27, "Abolition de l'esclavage", "Abolition of Slavery")
+                y.on(7, 21, "Fête de Victor Schoelcher", "Victor Schoelcher Day")
+            }
+        }
+        "972" => {
+            // Provision for Public Holidays decreed on June 30th, 1983.
+            // Date for each DOM declared on November 23rd, 1983.
+            // Victor Schoelcher Day is based on June 30th, 1983 provision.
+            if y.year >= 1984 {
+                y.on(5, 22, "Abolition de l'esclavage", "Abolition of Slavery")
+                y.on(7, 21, "Fête de Victor Schoelcher", "Victor Schoelcher Day")
+            }
+        }
+        "973" => {
+            // Provision for Public Holidays decreed on June 30th, 1983.
+            // Date for each DOM declared on November 23rd, 1983.
+            if y.year >= 1984 {
+                y.on(6, 10, "Abolition de l'esclavage", "Abolition of Slavery")
+            }
+        }
+        "974" => {
+            // Provision for Public Holidays decreed on June 30th, 1983.
+            // Date for each DOM declared on November 23rd, 1983.
+            if y.year >= 1983 {
+                y.on(12, 20, "Abolition de l'esclavage", "Abolition of Slavery")
+            }
+        }
+        "976" => {
+            // Provision for Public Holidays decreed on June 30th, 1983.
+            // Date for each DOM declared on November 23rd, 1983.
+            if y.year >= 1984 {
+                y.on(4, 27, "Abolition de l'esclavage", "Abolition of Slavery")
+            }
+        }
+        "BL" => {
+            // Provision for Public Holidays decreed on June 30th, 1983.
+            // Date for each DOM declared on November 23rd, 1983.
+            // Amended to include Saint-Barthélemy and Saint-Martin subdivision on April 23rd, 2012.
+            if y.year >= 2012 {
+                y.on(10, 9, "Abolition de l'esclavage", "Abolition of Slavery")
+            }
+        }
+        "MF" => {
+            // Provision for Public Holidays decreed on June 30th, 1983.
+            // Date for each DOM declared on November 23rd, 1983.
+            // Amended to include Saint-Barthélemy and Saint-Martin subdivision on April 23rd, 2012.
+            // Victor Schoelcher Day is based on June 30th, 1983 provision.
+            // Established on May 27th by Décret n° 2012-553;
+            // moved to May 28th by Loi n° 2017-256.
+            if y.year >= 2012 {
+                if y.year >= 2018 {
+                    y.on(5, 28, "Abolition de l'esclavage", "Abolition of Slavery")
+                } else {
+                    y.on(5, 27, "Abolition de l'esclavage", "Abolition of Slavery")
+                }
+                y.on(7, 21, "Fête de Victor Schoelcher", "Victor Schoelcher Day")
+            }
+        }
+        "NC" => {
+            // First observed in 1953.
+            // Renamed in 2004.
+            if y.year >= 1953 {
+                if y.year >= 2004 {
+                    y.on(9, 24, "Fête de la Citoyenneté", "Citizenship Day")
+                } else {
+                    y.on(9, 24, "Fête de la prise de possession", "Annexation Day")
+                }
+            }
+        }
+        "PF" => {
+            y.good_friday("Vendredi saint", "Good Friday")
+            // Established on February 1st, 1978.
+            if y.year >= 1978 {
+                y.on(3, 5, "Arrivée de l'Évangile", "Missionary Day")
+            }
+            // Established on May 30th, 1985.
+            // Replaced by Matāri'i on April 30th, 2024.
+            if y.between(1985, 2024) {
+                y.on(6, 29, "Fête de l'autonomie", "Internal Autonomy Day")
+            }
+            // Established on April 30th, 2024.
+            if y.year >= 2025 {
+                y.on(11, 20, "Matāri'i")
+            }
+        }
+        "WF" => {
+            // While it's not clear when these holidays were added,
+            // they're likely added after local autonomy was granted on July 29th, 1961.
+            if y.year >= 1962 {
+                y.on(4, 28, "Saint Pierre Chanel", "Feast of Saint Peter Chanel")
+                y.on(6, 29, "Saints Pierre et Paul", "Saints Peter and Paul Day")
+                y.on(7, 29, "Fête du Territoire", "Territory Day")
+            }
+        }
+        _ => {}
+    }
+}

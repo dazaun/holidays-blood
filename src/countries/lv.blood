@@ -1,0 +1,94 @@
+/// Latvia. The sources for the rules are listed in `holidays/countries/latvia.py` of the original.
+namespace holidays.lv
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "LV"
+        name: "Latvia"
+        // Law of Oct 3, 1990.
+        first_year: 1991
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.label_observed("%s (brīvdiena)", "%s (observed)")
+    // Law of May 24, 2007.
+    y.observe_since(2007)
+    y.name_swaps("Brīvdiena (pārcelta no %s)", "Day off (substituted from %s)", "%d.%m.%Y", "%m/%d/%Y")
+    y.on(1, 1, "Jaungada diena", "New Year's Day")
+    y.good_friday("Lielā Piektdiena", "Good Friday")
+    y.easter_sunday("Pirmās Lieldienas", "Easter Sunday")
+    // Established by Law of Dec 18, 1996.
+    if y.year >= 1997 {
+        y.easter_monday("Otrās Lieldienas", "Easter Monday")
+    }
+    y.on(5, 1, "Darba svētki", "Labor Day")
+    y.on(5, 1, "Latvijas Republikas Satversmes sapulces sasaukšanas diena", "Constitutional Assembly Convocation Day")
+    // Established by Law of Mar 21, 2002.
+    // Renamed by Law of Apr 7, 2011 (came into force on May 11, 2011).
+    if y.year >= 2002 {
+        if y.year >= 2012 {
+            y.on(5, 4, "Latvijas Republikas Neatkarības atjaunošanas diena", "Restoration of Independence Day")
+        } else {
+            y.on(5, 4, "Latvijas Republikas Neatkarības deklarācijas pasludināšanas diena", "Proclamation of Declaration of Independence Day")
+        }
+        y.observe(.SatSunToNextMon)
+    }
+    y.nth(2, .Sun, 5, "Mātes diena", "Mother's Day")
+    // Established by Law of Sep 21, 1995.
+    if y.year >= 1996 {
+        y.pentecost("Vasarsvētki", "Pentecost")
+    }
+    y.on(6, 23, "Līgo diena", "Midsummer Eve")
+    y.on(6, 24, "Jāņu diena", "Midsummer Day")
+    y.on(11, 18, "Latvijas Republikas Proklamēšanas diena", "Republic of Latvia Proclamation Day")
+    y.observe(.SatSunToNextMon)
+    // Established by Law of May 24, 2007.
+    if y.year >= 2007 {
+        y.on(12, 24, "Ziemassvētku vakars", "Christmas Eve")
+    }
+    y.on(12, 25, "Pirmie Ziemassvētki", "Christmas Day")
+    y.on(12, 26, "Otrie Ziemassvētki", "Second Day of Christmas")
+    y.on(12, 31, "Vecgada diena", "New Year's Eve")
+    y.swap(2001, 12, 24, 12, 22)
+    y.swap(2002, 12, 30, 12, 28)
+    y.swap(2003, 11, 17, 11, 15)
+    y.swap(2004, 1, 2, 1, 10)
+    y.swap(2004, 5, 3, 5, 8)
+    y.swap(2004, 6, 25, 6, 19)
+    y.swap(2004, 11, 19, 11, 13)
+    y.swap(2006, 11, 27, 12, 2)
+    y.swap(2007, 4, 30, 4, 14)
+    y.swap(2008, 5, 2, 5, 10)
+    y.swap(2008, 11, 17, 11, 22)
+    y.swap(2009, 1, 2, 1, 10)
+    y.swap(2009, 6, 22, 6, 27)
+    y.swap(2010, 5, 3, 5, 29)
+    y.swap(2010, 6, 25, 6, 19)
+    y.swap(2010, 11, 19, 11, 13)
+    y.swap(2012, 4, 30, 4, 28)
+    y.swap(2013, 12, 23, 12, 14)
+    y.swap(2013, 12, 30, 12, 28)
+    y.swap(2014, 5, 2, 5, 10)
+    y.swap(2014, 11, 17, 11, 22)
+    y.swap(2015, 1, 2, 1, 10)
+    y.swap(2015, 6, 22, 6, 27)
+    y.swap(2017, 5, 5, 5, 13)
+    y.swap(2018, 4, 30, 4, 21)
+    y.once(2018, 7, 9, "Vispārējo latviešu Dziesmu un deju svētku noslēguma diena", "Nationwide Latvian Song and Dance Celebration Final Day")
+    y.once(2018, 9, 24, "Viņa Svētības pāvesta Franciska pastorālās vizītes Latvijā diena", "Day of the Pastoral Visit of His Holiness Pope Francis to Latvia")
+    y.swap(2020, 6, 22, 6, 13)
+    y.swap(2021, 5, 3, 5, 8)
+    y.swap(2021, 6, 25, 6, 19)
+    y.swap(2021, 11, 19, 11, 13)
+    y.swap(2023, 5, 5, 5, 20)
+    y.once(2023, 5, 29, "Diena, kad Latvijas hokeja komanda ieguva bronzas medaļu 2023. gada Pasaules hokeja čempionātā", "Day of the Latvian Ice Hockey Team's Bronze Medal Win at the 2023 IIHF World Championship")
+    y.once(2023, 7, 10, "Vispārējo latviešu Dziesmu un deju svētku noslēguma diena", "Nationwide Latvian Song and Dance Celebration Final Day")
+    y.swap(2024, 12, 23, 12, 14)
+    y.swap(2024, 12, 30, 12, 28)
+    y.swap(2025, 5, 2, 5, 10)
+    y.swap(2025, 11, 17, 11, 8)
+    y.swap(2026, 1, 2, 1, 17)
+    y.swap(2026, 6, 22, 6, 27)
+}

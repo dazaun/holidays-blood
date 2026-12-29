@@ -1,0 +1,128 @@
+/// Bulgaria. The sources for the rules are listed in `holidays/countries/bulgaria.py` of the original.
+namespace holidays.bg
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "BG"
+        name: "Bulgaria"
+        // Labor Code changes - State Gazette, Issue 30, 13.04.1990.
+        first_year: 1991
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.easter_rule = .Orthodox
+    y.label_observed("%s (почивен ден)", "%s (observed)")
+    // Labor Code changes - State Gazette, Issue 105, 30.12.2016.
+    y.observe_since(2017)
+    y.name_swaps("Почивен ден (прехвърлен от %s)", "Day off (substituted from %s)", "%d.%m.%Y", "%m/%d/%Y")
+    y.on(1, 1, "Нова година", "New Year's Day")
+    y.on(3, 3, "Ден на Освобождението на България от османско иго", "Liberation Day")
+    // Labor Code changes - State Gazette, Issue 15, 23.02.2010.
+    if y.year >= 2010 {
+        y.good_friday("Велики петък", "Good Friday")
+        y.holy_saturday("Велика събота", "Holy Saturday")
+    }
+    y.easter_sunday("Великден", "Easter")
+    // Labor Code changes - State Gazette, Issue 27, 05.04.1991.
+    y.easter_monday("Великден", "Easter")
+    y.on(5, 1, "Ден на труда и на международната работническа солидарност", "Labor Day and International Workers' Solidarity Day")
+    // Labor Code changes - State Gazette, Issue 56, 19.05.1998.
+    if y.year >= 1999 {
+        y.on(5, 6, "Гергьовден, Ден на храбростта и Българската армия", "Saint George's Day, Day of the Bulgarian Army")
+    }
+    // Renamed by Labor Code changes - State Gazette, Issue 107, 18.12.2020.
+    // Day of the Holy Brothers Cyril and Methodius, Bulgarian Alphabet,
+    // Enlightenment, Culture and Slavonic Literature.
+    if y.year >= 2021 {
+        y.on(5, 24, "Ден на светите братя Кирил и Методий, на българската азбука, просвета и култура и на славянската книжовност", "Day of Slavonic Alphabet, Bulgarian Enlightenment and Culture")
+    } else {
+        y.on(5, 24, "Ден на българската просвета и култура и на славянската писменост", "Day of Bulgarian Enlightenment and Culture and Slavonic Alphabet")
+    }
+    // Labor Code changes - State Gazette, Issue 22, 24.02.1998.
+    if y.year >= 1998 {
+        y.on(9, 6, "Ден на Съединението", "Unification Day")
+    }
+    // Abandoned by Labor Code changes - State Gazette, Issue 104, 17.12.1991.
+    if y.year <= 1991 {
+        y.on(9, 9, "Ден на свободата", "Freedom Day")
+    }
+    // Labor Code changes - State Gazette, Issue 108, 15.09.1998.
+    if y.year >= 1998 {
+        y.on(9, 22, "Ден на Независимостта на България", "Independence Day")
+    }
+    // Labor Code changes - State Gazette, Issue 2, 05.01.1996.
+    if y.year >= 1996 {
+        y.on(12, 24, "Бъдни вечер", "Christmas Eve")
+    }
+    // Labor Code changes - State Gazette, Issue 104, 17.12.1991.
+    y.on(12, 25, "Рождество Христово", "Christmas Day")
+    y.on(12, 26, "Рождество Христово", "Christmas Day")
+    observe_holidays(mut y)
+    y.once(2004, 4, 2, "Официален празник", "Official Holiday")
+    y.swap(2004, 5, 7, 5, 15)
+    y.swap(2005, 3, 4, 3, 12)
+    y.swap(2005, 5, 23, 5, 28)
+    y.swap(2005, 9, 5, 9, 10)
+    y.swap(2005, 9, 23, 9, 17)
+    y.swap(2006, 1, 2, 1, 28)
+    y.once(2007, 1, 2, "Официален празник", "Official Holiday")
+    y.swap(2007, 4, 30, 4, 21)
+    y.swap(2007, 5, 25, 6, 2)
+    y.swap(2007, 9, 7, 9, 15)
+    y.swap(2007, 12, 31, 12, 15)
+    y.swap(2008, 5, 2, 5, 10)
+    y.swap(2008, 5, 5, 5, 17)
+    y.swap(2008, 12, 31, 12, 20)
+    y.swap(2009, 1, 2, 1, 10)
+    y.swap(2009, 3, 2, 3, 14)
+    y.swap(2009, 5, 4, 5, 16)
+    y.swap(2009, 5, 5, 5, 30)
+    y.swap(2009, 9, 21, 9, 26)
+    y.swap(2009, 12, 31, 12, 19)
+    y.swap(2010, 5, 7, 5, 15)
+    y.swap(2010, 12, 31, 12, 11)
+    y.swap(2011, 3, 4, 3, 19)
+    y.swap(2011, 5, 23, 5, 28)
+    y.swap(2011, 9, 5, 9, 3)
+    y.swap(2011, 9, 23, 9, 17)
+    y.swap(2012, 1, 2, 1, 21)
+    y.swap(2012, 4, 30, 4, 21)
+    y.swap(2012, 5, 25, 5, 19)
+    y.swap(2012, 9, 7, 9, 29)
+    y.swap(2012, 12, 31, 12, 15)
+    y.swap(2013, 5, 2, 5, 18)
+    y.swap(2013, 12, 23, 12, 21)
+    y.swap(2013, 12, 31, 12, 14)
+    y.swap(2014, 5, 2, 5, 10)
+    y.swap(2014, 5, 5, 5, 31)
+    y.swap(2014, 12, 31, 12, 13)
+    y.swap(2015, 1, 2, 1, 24)
+    y.swap(2015, 3, 2, 3, 21)
+    y.swap(2015, 9, 21, 9, 12)
+    y.swap(2015, 12, 31, 12, 12)
+    y.swap(2016, 3, 4, 3, 12)
+    y.swap(2016, 5, 23, 5, 14)
+    y.swap(2016, 9, 5, 9, 10)
+    y.swap(2016, 9, 23, 9, 17)
+    y.once(2025, 12, 31, "Неприсъствен ден", "Non-working day")
+    y.once(2026, 1, 2, "Неприсъствен ден", "Non-working day")
+}
+
+/// Holidays on a weekend are followed by the next workday. This runs when all holidays are known,
+/// in the order of the year, because each day off takes a workday from the ones after it.
+priv fn observe_holidays(mut y: holidays.Year) {
+    let fixed: Vec<std.time.Date> = [
+        y.date(1, 1), y.date(3, 3), y.date(5, 1), y.date(5, 6), y.date(5, 24),
+        y.date(9, 6), y.date(9, 22), y.date(12, 24), y.date(12, 25), y.date(12, 26),
+    ]
+    for date in fixed {
+        for name in y.names_on(date) {
+            // Easter is on a weekend by its nature: no day off for it, even on the same date.
+            if name != y.local("Велика събота", "Holy Saturday") && name != y.local("Великден", "Easter") {
+                y.observe_name(date, .SatSunToNextWorkday, name)
+            }
+        }
+    }
+}

@@ -1,0 +1,86 @@
+/// Finland. The sources for the rules are listed in `holidays/countries/finland.py` of the original.
+namespace holidays.fi
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "FI"
+        name: "Finland"
+        first_year: 1853
+        subdivisions: [
+            .{ code: "01", aliases: ["Ahvenanmaan maakunta", "Landskapet Åland"] },
+            .{ code: "02", aliases: ["Etelä-Karjala", "Södra Karelen"] },
+            .{ code: "03", aliases: ["Etelä-Pohjanmaa", "Södra Österbotten"] },
+            .{ code: "04", aliases: ["Etelä-Savo", "Södra Savolax"] },
+            .{ code: "05", aliases: ["Kainuu", "Kajanaland"] },
+            .{ code: "06", aliases: ["Kanta-Häme", "Egentliga Tavastland"] },
+            .{ code: "07", aliases: ["Keski-Pohjanmaa", "Mellersta Österbotten"] },
+            .{ code: "08", aliases: ["Keski-Suomi", "Mellersta Finland"] },
+            .{ code: "09", aliases: ["Kymenlaakso", "Kymmenedalen"] },
+            .{ code: "10", aliases: ["Lappi", "Lappland"] },
+            .{ code: "11", aliases: ["Pirkanmaa", "Birkaland"] },
+            .{ code: "12", aliases: ["Pohjanmaa", "Österbotten"] },
+            .{ code: "13", aliases: ["Pohjois-Karjala", "Norra Karelen"] },
+            .{ code: "14", aliases: ["Pohjois-Pohjanmaa", "Norra Österbotten"] },
+            .{ code: "15", aliases: ["Pohjois-Savo", "Norra Savolax"] },
+            .{ code: "16", aliases: ["Päijät-Häme", "Päijänne-Tavastland"] },
+            .{ code: "17", aliases: ["Satakunta"] },
+            .{ code: "18", aliases: ["Uusimaa", "Nyland"] },
+            .{ code: "19", aliases: ["Varsinais-Suomi", "Egentliga Finland"] },
+        ]
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.on(1, 1, "Uudenvuodenpäivä", "New Year's Day")
+    if y.between(1973, 1990) {
+        y.weekday_from(.Sat, 1, 6, "Loppiainen", "Epiphany")
+    } else {
+        y.on(1, 6, "Loppiainen", "Epiphany")
+    }
+    y.good_friday("Pitkäperjantai", "Good Friday")
+    y.easter_sunday("Pääsiäispäivä", "Easter Sunday")
+    y.easter_monday("Toinen pääsiäispäivä", "Easter Monday")
+    if y.year >= 1944 {
+        y.on(5, 1, "Vappu", "May Day")
+    }
+    if y.between(1973, 1990) {
+        y.easter_plus(34, "Helatorstai", "Ascension Day")
+    } else {
+        y.ascension_day("Helatorstai", "Ascension Day")
+    }
+    y.pentecost("Helluntaipäivä", "Pentecost")
+    if y.year >= 1955 {
+        y.weekday_from(.Fri, 6, 19, "Juhannusaatto", "Midsummer Eve")
+        y.weekday_from(.Sat, 6, 20, "Juhannuspäivä", "Midsummer Day")
+    } else {
+        y.on(6, 23, "Juhannusaatto", "Midsummer Eve")
+        y.on(6, 24, "Juhannuspäivä", "Midsummer Day")
+    }
+    if y.year >= 1955 {
+        y.weekday_from(.Sat, 10, 31, "Pyhäinpäivä", "All Saints' Day")
+    } else {
+        y.on(11, 1, "Pyhäinpäivä", "All Saints' Day")
+    }
+    // Designated as Public Holiday on NOV 20th, 1919.
+    if y.year >= 1919 {
+        y.on(12, 6, "Itsenäisyyspäivä", "Independence Day")
+    }
+    y.on(12, 24, "Jouluaatto", "Christmas Eve")
+    y.on(12, 25, "Joulupäivä", "Christmas Day")
+    y.on(12, 26, "Tapaninpäivä", "Second Day of Christmas")
+    subdivision_rules(mut y)
+}
+
+priv fn subdivision_rules(mut y: holidays.Year) {
+    match y.subdivision {
+        "01" => {
+            // Celebrated since 1993 when the 70th anniversary of the Autonomy Act of 1920 was
+            // first formally recognized as a flag day.
+            if y.year >= 1993 {
+                y.on(6, 9, "Ahvenanmaan itsehallintopäivä", "Åland's Autonomy Day")
+            }
+        }
+        _ => {}
+    }
+}

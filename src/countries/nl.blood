@@ -1,0 +1,43 @@
+/// Netherlands. The sources for the rules are listed in `holidays/countries/netherlands.py` of the original.
+namespace holidays.nl
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "NL"
+        name: "Netherlands"
+        // Algemene termijnenwet (Atw) entered into force on April 1st, 1965.
+        first_year: 1966
+        // The regions differ only in their school holidays, which are not public holidays.
+        subdivisions: [
+            .{ code: "Midden" },
+            .{ code: "Noord" },
+            .{ code: "Zuid" },
+        ]
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.on(1, 1, "Nieuwjaarsdag", "New Year's Day")
+    y.good_friday("Goede vrijdag", "Good Friday")
+    y.easter_sunday("Eerste paasdag", "Easter Sunday")
+    y.easter_monday("Tweede paasdag", "Easter Monday")
+    if y.year >= 2014 {
+        y.on(4, 27, "Koningsdag", "King's Day")
+    } else {
+        y.on(4, 30, "Koninginnedag", "Queen's Day")
+    }
+    // Not celebrated on a Sunday. It moved to Monday until Beatrix became queen.
+    y.move_last(if y.year >= 1980 { .SunToPrevSat } else { .SunToNextMon })
+    // Officially adopted as an annual national holiday in the Atw on January 5th, 1982.
+    // In practice, many collective labor agreements (CAOs) stipulate that May 5th is
+    // a day off only once every five years (e.g., 2030, 2035, etc.).
+    if y.year % 5 == 0 {
+        y.on(5, 5, "Bevrijdingsdag", "Liberation Day")
+    }
+    y.ascension_day("Hemelvaartsdag", "Ascension Day")
+    y.pentecost("Eerste pinksterdag", "Pentecost")
+    y.pentecost_monday("Tweede pinksterdag", "Pentecost Monday")
+    y.on(12, 25, "Eerste kerstdag", "Christmas Day")
+    y.on(12, 26, "Tweede kerstdag", "Second Day of Christmas")
+}

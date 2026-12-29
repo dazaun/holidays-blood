@@ -1,0 +1,38 @@
+/// Slovenia. The sources for the rules are listed in `holidays/countries/slovenia.py` of the original.
+namespace holidays.si
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "SI"
+        name: "Slovenia"
+        // Act on Holidays and Non-Working Days in the Republic of Slovenia, 1991-11-21.
+        first_year: 1992
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    // Work-free national holidays and other work-free days.
+    y.on(1, 1, "novo leto", "New Year's Day")
+    if y.year <= 2012 || y.year >= 2017 {
+        y.on(1, 2, "novo leto", "New Year's Day")
+    }
+    y.on(2, 8, "Prešernov dan, slovenski kulturni praznik", "Prešeren's Day, the Slovenian Cultural Holiday")
+    y.easter_sunday("velikonočna nedelja", "Easter Sunday")
+    y.easter_monday("velikonočni ponedeljek", "Easter Monday")
+    y.on(4, 27, "dan upora proti okupatorju", "Day of Uprising Against Occupation")
+    y.on(5, 1, "praznik dela", "Labor Day")
+    y.on(5, 2, "praznik dela", "Labor Day")
+    y.pentecost("binkoštna nedelja", "Pentecost")
+    y.on(6, 25, "dan državnosti", "Statehood Day")
+    y.on(8, 15, "Marijino vnebovzetje", "Assumption Day")
+    y.on(10, 31, "dan reformacije", "Reformation Day")
+    y.on(11, 1, "dan spomina na mrtve", "Day of Remembrance for the Dead")
+    y.on(12, 25, "božič", "Christmas Day")
+    if y.year >= 2005 {
+        y.on(12, 26, "dan samostojnosti in enotnosti", "Independence and Unity Day")
+    } else {
+        y.on(12, 26, "dan samostojnosti", "Independence Day")
+    }
+    y.once(2023, 8, 14, "dan solidarnosti", "Solidarity Day")
+}

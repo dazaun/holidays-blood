@@ -1,0 +1,217 @@
+/// New Zealand. The sources for the rules are listed in `holidays/countries/new_zealand.py` of the original.
+namespace holidays.nz
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "NZ"
+        name: "New Zealand"
+        // %s (observed).
+        first_year: 1894
+        subdivisions: [
+            .{ code: "AUK", aliases: ["Auckland", "Tāmaki-Makaurau", "AU"] },
+            .{ code: "BOP", aliases: ["Bay of Plenty", "Toi Moana", "BP"] },
+            .{ code: "CAN", aliases: ["Canterbury", "Waitaha", "CA"] },
+            .{ code: "CIT", aliases: ["Chatham Islands Territory", "Chatham Islands", "Wharekauri", "CI"] },
+            .{ code: "GIS", aliases: ["Gisborne", "Te Tairāwhiti", "GI"] },
+            .{ code: "HKB", aliases: ["Hawke's Bay", "Te Matau-a-Māui", "HB"] },
+            .{ code: "MBH", aliases: ["Marlborough", "MA"] },
+            .{ code: "MWT", aliases: ["Manawatū Whanganui", "Manawatū-Whanganui", "MW"] },
+            .{ code: "NSN", aliases: ["Nelson", "Whakatū", "NE"] },
+            .{ code: "NTL", aliases: ["Northland", "Te Taitokerau", "NO"] },
+            .{ code: "OTA", aliases: ["Otago", "Ō Tākou", "OT"] },
+            .{ code: "STL", aliases: ["Southland", "Te Taiao Tonga", "SO"] },
+            .{ code: "TAS", aliases: ["Tasman", "Te tai o Aorere", "TS"] },
+            .{ code: "TKI", aliases: ["Taranaki", "TK"] },
+            .{ code: "WGN", aliases: ["Greater Wellington", "Te Pane Matua Taiao", "Wellington", "Te Whanganui-a-Tara", "WG"] },
+            .{ code: "WKO", aliases: ["Waikato", "WK"] },
+            .{ code: "WTC", aliases: ["West Coast", "Te Tai o Poutini", "WC"] },
+            .{ code: "South Canterbury" },
+        ]
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.label_observed("%s (observed)")
+    // Bank Holidays Act 1873
+    // The Employment of Females Act 1873
+    // Factories Act 1894
+    // Industrial Conciliation and Arbitration Act 1894
+    // Labour Day Act 1899
+    // Anzac Day Act 1920, 1949, 1956
+    // New Zealand Day Act 1973
+    // Waitangi Day Act 1960, 1976
+    // Sovereign's Birthday Observance Act 1937, 1952
+    // Holidays Act 1981, 2003
+    y.on(1, 1, "New Year's Day")
+    y.observe(.SatSunToNextMonTue)
+    y.on(1, 2, "Day after New Year's Day")
+    y.observe(.SatSunToNextMonTue)
+    if y.year >= 1974 {
+        if y.year >= 1977 {
+            y.on(2, 6, "Waitangi Day")
+        } else {
+            y.on(2, 6, "New Zealand Day")
+        }
+        let feb_6 = y.last
+        if y.year >= 2014 {
+            y.observe_day(feb_6, .SatSunToNextMon)
+        }
+    }
+    if y.year >= 1921 {
+        y.on(4, 25, "Anzac Day", "ANZAC Day")
+        let apr_25 = y.last
+        if y.year >= 2014 {
+            y.observe_day(apr_25, .SatSunToNextMon)
+        }
+    }
+    y.good_friday("Good Friday")
+    y.easter_monday("Easter Monday")
+    // Sovereign's Birthday
+    if y.year >= 1902 {
+        let name = if y.between(1952, 2022) { "Queen's Birthday" } else { "King's Birthday" }
+        match y.year {
+            // Elizabeth II, in her first year.
+            1952 => y.on(6, 2, name)
+            // George VI, in his first year.
+            1937 => y.on(6, 9, name)
+            // Edward VIII.
+            1936 => y.on(6, 23, name)
+            _ => {
+                // Sovereign's Birthday Observance Act 1937.
+                if y.year >= 1938 {
+                    y.nth(1, .Mon, 6, name)
+                } else if y.year >= 1912 {
+                    // George V.
+                    y.on(6, 3, name)
+                } else {
+                    // Edward VII.
+                    // https://web.archive.org/web/20250427125629/https://paperspast.natlib.govt.nz/cgi-bin/paperspast?a=d&d=NZH19091110.2.67
+                    y.on(11, 9, name)
+                }
+            }
+        }
+    }
+    matariki(mut y)
+    if y.year >= 1900 {
+        if y.year >= 1910 {
+            y.nth(4, .Mon, 10, "Labour Day", "Labor Day")
+        } else {
+            y.nth(2, .Wed, 10, "Labour Day", "Labor Day")
+        }
+    }
+    y.on(12, 25, "Christmas Day")
+    y.observe(.SatSunToNextMonTue)
+    y.on(12, 26, "Boxing Day")
+    y.observe(.SatSunToNextMonTue)
+    y.once(2022, 9, 26, "Queen Elizabeth II Memorial Day")
+    subdivision_rules(mut y)
+}
+
+/// The Maori New Year, when the Pleiades rise again. Te Kāhui o Matariki Public Holiday Act 2022
+/// lists the Fridays up to 2052.
+priv fn matariki(mut y: holidays.Year) {
+    y.once(2022, 6, 24, "Matariki")
+    y.once(2023, 7, 14, "Matariki")
+    y.once(2024, 6, 28, "Matariki")
+    y.once(2025, 6, 20, "Matariki")
+    y.once(2026, 7, 10, "Matariki")
+    y.once(2027, 6, 25, "Matariki")
+    y.once(2028, 7, 14, "Matariki")
+    y.once(2029, 7, 6, "Matariki")
+    y.once(2030, 6, 21, "Matariki")
+    y.once(2031, 7, 11, "Matariki")
+    y.once(2032, 7, 2, "Matariki")
+    y.once(2033, 6, 24, "Matariki")
+    y.once(2034, 7, 7, "Matariki")
+    y.once(2035, 6, 29, "Matariki")
+    y.once(2036, 7, 18, "Matariki")
+    y.once(2037, 7, 10, "Matariki")
+    y.once(2038, 6, 25, "Matariki")
+    y.once(2039, 7, 15, "Matariki")
+    y.once(2040, 7, 6, "Matariki")
+    y.once(2041, 7, 19, "Matariki")
+    y.once(2042, 7, 11, "Matariki")
+    y.once(2043, 7, 3, "Matariki")
+    y.once(2044, 6, 24, "Matariki")
+    y.once(2045, 7, 7, "Matariki")
+    y.once(2046, 6, 29, "Matariki")
+    y.once(2047, 7, 19, "Matariki")
+    y.once(2048, 7, 3, "Matariki")
+    y.once(2049, 6, 25, "Matariki")
+    y.once(2050, 7, 15, "Matariki")
+    y.once(2051, 6, 30, "Matariki")
+    y.once(2052, 6, 21, "Matariki")
+}
+
+/// The provinces' anniversaries are kept on the Monday nearest to the date. This is their rule and
+/// not an observed day, so the caller's `observed` does not matter.
+priv fn nearest_monday(mut y: holidays.Year, month: std.time.Month, day: std.time.Day, name: str) {
+    y.add(nearest_to(y.date(month, day)), name)
+}
+
+/// From Friday on the next Monday is nearer.
+priv fn nearest_to(date: std.time.Date) -> std.time.Date {
+    holidays.weekday_from(.Mon, std.time.add_days(date, -3))
+}
+
+priv fn subdivision_rules(mut y: holidays.Year) {
+    match y.subdivision {
+        "AUK" => {
+            nearest_monday(mut y, 1, 29, "Auckland Anniversary Day")
+        }
+        "CAN" => {
+            y.add(std.time.add_days(y.nth_date(1, .Tue, 11), 10), "Canterbury Anniversary Day")
+        }
+        "CIT" => {
+            nearest_monday(mut y, 11, 30, "Chatham Islands Anniversary Day")
+        }
+        "HKB" => {
+            y.add(std.time.add_days(y.nth_date(4, .Mon, 10), -3), "Hawke's Bay Anniversary Day")
+        }
+        "MBH" => {
+            y.add(std.time.add_days(y.nth_date(4, .Mon, 10), 7), "Marlborough Anniversary Day")
+        }
+        "NSN" => {
+            nearest_monday(mut y, 2, 1, "Nelson Anniversary Day")
+        }
+        "NTL" => {
+            if y.between(1964, 1973) {
+                nearest_monday(mut y, 2, 6, "Waitangi Day")
+            } else {
+                nearest_monday(mut y, 1, 29, "Auckland Anniversary Day")
+            }
+        }
+        "OTA" => {
+            // Each place keeps its own day; the Monday nearest to March 23 is the usual one, and
+            // Easter Tuesday if that Monday is Easter Monday.
+            let monday = nearest_to(y.date(3, 23))
+            let easter_monday = std.time.add_days(y.easter(), 1)
+            y.add(if monday == easter_monday { std.time.add_days(monday, 1) } else { monday }, "Otago Anniversary Day")
+        }
+        "South Canterbury" => {
+            y.nth(4, .Mon, 9, "South Canterbury Anniversary Day")
+        }
+        "STL" => {
+            if y.year >= 2012 {
+                y.easter_tuesday("Southland Anniversary Day")
+            } else {
+                nearest_monday(mut y, 1, 17, "Southland Anniversary Day")
+            }
+        }
+        "TKI" => {
+            y.nth(2, .Mon, 3, "Taranaki Anniversary Day")
+        }
+        "WGN" => {
+            nearest_monday(mut y, 1, 22, "Wellington Anniversary Day")
+        }
+        "WTC" => {
+            if y.year == 2005 {
+                y.on(12, 5, "West Coast Anniversary Day")
+            } else {
+                nearest_monday(mut y, 12, 1, "West Coast Anniversary Day")
+            }
+        }
+        _ => {}
+    }
+}

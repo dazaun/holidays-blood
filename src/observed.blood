@@ -1,0 +1,140 @@
+/// Observed days: what a country does when a holiday falls on a weekend, or on another holiday.
+///
+/// `observe` adds a second day and keeps the holiday; `move` takes the holiday away from its own
+/// date. Both do nothing when the caller asked for `observed: false`.
+namespace holidays
+
+/// Where a holiday goes, by its weekday. The first part of a name lists the weekdays that move,
+/// the second part where each one goes: with `SatSunToNextMonTue`, Saturday goes to Monday and
+/// Sunday to Tuesday. All other weekdays stay.
+@derive(Copy, Eq)
+pub enum Rule {
+    MonToNextTue
+    SatToNextMon
+    SunToNextMon
+    SunToNextTue
+    SunToPrevSat
+    SatSunToNextMon
+    SatSunToNextMonTue
+    /// The next day that is neither a weekend nor a holiday so far.
+    SatSunToNextWorkday
+    SatToPrevFriSunToNextMon
+    SunMonToNextMonTue
+    SunMonToNextTue
+    SatSunMonToNextMonTue
+    SatSunMonToNextMonTueTue
+    FriSatSunToPrevThuFriFri
+    AllToNextMon
+    /// Tuesday to Thursday go back, Friday to Sunday go forward.
+    AllToNearestMon
+    /// The holiday is dropped on Sunday.
+    SunToNone
+    /// The holiday is dropped on Tuesday and Saturday.
+    TueSatToNone
+    /// The holiday counts only on a Monday.
+    MonOnly
+}
+
+/// Entries of a rule that are no plain number of days.
+priv const NONE: i64 = 100
+priv const WORKDAY: i64 = 101
+
+/// The days to move, Monday first.
+priv fn Rule.shifts(rule: Rule) -> [i64; 7] {
+    match rule {
+        .MonToNextTue => [1, 0, 0, 0, 0, 0, 0]
+        .SatToNextMon => [0, 0, 0, 0, 0, 2, 0]
+        .SunToNextMon => [0, 0, 0, 0, 0, 0, 1]
+        .SunToNextTue => [0, 0, 0, 0, 0, 0, 2]
+        .SunToPrevSat => [0, 0, 0, 0, 0, 0, -1]
+        .SatSunToNextMon => [0, 0, 0, 0, 0, 2, 1]
+        .SatSunToNextMonTue => [0, 0, 0, 0, 0, 2, 2]
+        .SatSunToNextWorkday => [0, 0, 0, 0, 0, WORKDAY, WORKDAY]
+        .SatToPrevFriSunToNextMon => [0, 0, 0, 0, 0, -1, 1]
+        .SunMonToNextMonTue => [1, 0, 0, 0, 0, 0, 1]
+        .SunMonToNextTue => [1, 0, 0, 0, 0, 0, 2]
+        .SatSunMonToNextMonTue => [1, 0, 0, 0, 0, 2, 1]
+        .SatSunMonToNextMonTueTue => [1, 0, 0, 0, 0, 2, 2]
+        .FriSatSunToPrevThuFriFri => [0, 0, 0, 0, -1, -1, -2]
+        .AllToNextMon => [0, 6, 5, 4, 3, 2, 1]
+        .AllToNearestMon => [0, -1, -2, -3, 3, 2, 1]
+        .SunToNone => [0, 0, 0, 0, 0, 0, NONE]
+        .TueSatToNone => [0, NONE, 0, 0, 0, NONE, 0]
+        .MonOnly => [0, NONE, NONE, NONE, NONE, NONE, NONE]
+    }
+}
+
+/// Names observed days: `%s` becomes the name of the holiday. Without a label they keep the name.
+pub fn Year.label_observed(mut y: Year, label: str, english: str = "") {
+    y.observed_label = y.local(label, english)
+}
+
+/// Observed days exist from this year on.
+pub fn Year.observe_since(mut y: Year, year: i32) { y.observed_since = year }
+
+/// Also observes the day added last, by `rule`.
+pub fn Year.observe(mut y: Year, rule: Rule) { y.observe_day(y.last, rule) }
+
+/// Also observes `date` with all its names. A `.None` is ignored, so `y.last` can be kept and
+/// passed on.
+pub fn Year.observe_day(mut y: Year, date: Option<std.time.Date>, rule: Rule) {
+    if date is .Some(day) {
+        for name in y.names_on(day) { y.observe_name(day, rule, name) }
+    }
+}
+
+/// Also observes `date` under one name, given in the caller's language. The date itself need not
+/// be a holiday of this year.
+pub fn Year.observe_name(mut y: Year, date: std.time.Date, rule: Rule, name: str) {
+    if !y.shifting() { return }
+    let .Some(target) = y.shifted(date, rule) else {
+        y.remove(date)
+        return
+    }
+    if target != date && target.year == y.year { put_name(mut y, target, y.observed_label.replace("%s", name)) }
+}
+
+/// Adds an observed day that was declared once, with the observed label. Its holiday lies on another
+/// date, and `observe_since` does not matter.
+pub fn Year.once_observed(mut y: Year, year: i32, month: std.time.Month, day: std.time.Day, name: str, english: str = "") {
+    if y.observed && y.year == year {
+        put_name(mut y, y.date(month, day), y.observed_label.replace("%s", y.local(name, english)))
+    }
+}
+
+/// Moves the day added last with all its names, by `rule`.
+pub fn Year.move_last(mut y: Year, rule: Rule) {
+    if y.last is .Some(day) && y.shifting() {
+        y.observe_day(y.last, rule)
+        if y.shifted(day, rule) != .Some(day) { y.remove(day) }
+    }
+}
+
+/// [[Year.move_last]] without the observed label: the holiday itself has a new date.
+pub fn Year.move_unlabelled(mut y: Year, rule: Rule) {
+    let label = std.mem.replace(mut y.observed_label, "%s")
+    y.move_last(rule)
+    y.observed_label = label
+}
+
+/// Where `rule` puts `date`: `.None` if it drops the day. Ignores the caller's `observed`.
+pub fn Year.shifted(y: Year, date: std.time.Date, rule: Rule) -> Option<std.time.Date> {
+    let shifts = rule.shifts()
+    let days = shifts[monday_based(std.time.weekday(date)).to_u64()]
+    if days == NONE { return .None }
+    if days == WORKDAY { return .Some(y.next_workday(date)) }
+    .Some(std.time.add_days(date, days))
+}
+
+/// The holiday stays where it is if the year has no workday left.
+priv fn Year.next_workday(y: Year, date: std.time.Date) -> std.time.Date {
+    let day = std.time.add_days(date, 1)
+    while day.year == y.year {
+        if !is_weekend(day) && !y.has(day) { return day }
+        day = std.time.add_days(day, 1)
+    }
+    date
+}
+
+/// `observe_day` and `move_day` act only from the year observed days began.
+priv fn Year.shifting(y: Year) -> bool { y.observed && y.year >= y.observed_since }

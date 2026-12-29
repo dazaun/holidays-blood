@@ -1,0 +1,142 @@
+/// Public holidays by country, subdivision and year.
+///
+/// ```
+/// for day in holidays.of("AT", "9", 2026)? { use("${day.date} ${day.name}") }
+/// ```
+///
+/// Use [[calendar]] to ask several questions about one place, such as working days.
+namespace holidays
+
+/// The last year of every country. The first one is `Country.first_year`.
+pub const LAST_YEAR: i32 = 2100
+
+/// One name of one day. A day with two holidays appears twice, ordered by name.
+@derive(Eq, Ord, Show)
+pub struct Holiday {
+    pub date: std.time.Date
+    pub name: str
+}
+
+/// The language of the names.
+@derive(Copy, Eq, Show)
+pub enum Language {
+    /// The country's own language, as the original library sets it.
+    Local
+    /// US English.
+    English
+}
+
+/// What a calendar contains.
+@derive(Copy, Eq)
+pub struct Options {
+    /// Also list the day off that replaces a holiday on a weekend, where the country has one.
+    pub observed: bool = true
+    pub language: Language = .Local
+}
+
+/// A place this library does not know.
+@derive(Eq, Show)
+pub enum Error {
+    UnknownCountry { country: str }
+    UnknownSubdivision { country: str, subdivision: str }
+}
+
+/// The holidays of one place: a country, or a subdivision with the country's own days.
+/// Get one from [[calendar]].
+pub struct Calendar {
+    priv country: Country
+    priv subdivision: str
+    priv options: Options
+}
+
+/// The holidays of one year, ordered by date and then by name.
+///
+/// `country` is an ISO 3166-1 code such as `"AT"`. `subdivision` is a code or alias from
+/// [[countries]], or `""` for the whole country. A year without rules has no holidays.
+pub fn of(country: str, subdivision: str, year: i32, options: Options = .{}) -> Vec<Holiday> fails { Error } {
+    calendar(country, subdivision, options)?.year(year)
+}
+
+/// The calendar of one place.
+pub fn calendar(country: str, subdivision: str, options: Options = .{}) -> Calendar fails { Error } {
+    let .Some(found) = find_country(country) else {
+        fail Error.UnknownCountry { country: country.clone() }
+    }
+    let .Some(code) = subdivision_code(found, subdivision) else {
+        fail Error.UnknownSubdivision { country: country.clone(), subdivision: subdivision.clone() }
+    }
+    Calendar { country: found, subdivision: code, options }
+}
+
+/// The holidays of one year, ordered by date and then by name.
+pub fn Calendar.year(c: Calendar, year: i32) -> Vec<Holiday> {
+    let filled = c.fill(year)
+    filled.days.sort()
+    std.mem.take(mut filled.days)
+}
+
+/// True if the date is a holiday.
+pub fn Calendar.is_holiday(c: Calendar, date: std.time.Date) -> bool { c.fill(date.year).has(date) }
+
+/// The names of the date in order; empty if it is no holiday.
+pub fn Calendar.names_on(c: Calendar, date: std.time.Date) -> Vec<str> {
+    let names = c.fill(date.year).names_on(date)
+    names.sort()
+    names
+}
+
+/// True on Saturday and Sunday, the weekend of every country here.
+pub fn Calendar.is_weekend(_: Calendar, date: std.time.Date) -> bool { is_weekend(date) }
+
+/// True unless the date is a holiday or a weekend. A weekend that is worked in exchange for
+/// another day off is a working day.
+pub fn Calendar.is_working_day(c: Calendar, date: std.time.Date) -> bool { c.fill(date.year).is_working_day(date) }
+
+/// The first working day after `date`.
+pub fn Calendar.next_working_day(c: Calendar, date: std.time.Date) -> std.time.Date { c.add_working_days(date, 1) }
+
+/// The nth working day after `date`, or before it when `n` is negative. With `0`, `date` itself
+/// if it is a working day and the next one otherwise.
+pub fn Calendar.add_working_days(c: Calendar, date: std.time.Date, n: i64) -> std.time.Date {
+    let step: i64 = if n < 0 { -1 } else { 1 }
+    let left = if n == 0 { 1 } else { n * step }
+    // With n = 0 the search starts on `date` itself.
+    let day = if n == 0 { date } else { std.time.add_days(date, step) }
+    let filled = c.fill(day.year)
+    loop {
+        if day.year != filled.year { filled = c.fill(day.year) }
+        if filled.is_working_day(day) {
+            left -= 1
+            if left == 0 { return day }
+        }
+        day = std.time.add_days(day, step)
+    }
+}
+
+/// The number of working days from `first` to `last`, both included, in either order.
+pub fn Calendar.count_working_days(c: Calendar, first: std.time.Date, last: std.time.Date) -> u64 {
+    if last < first { return c.count_working_days(last, first) }
+    let count: u64 = 0
+    let day = first
+    let filled = c.fill(day.year)
+    while day <= last {
+        if day.year != filled.year { filled = c.fill(day.year) }
+        if filled.is_working_day(day) { count += 1 }
+        day = std.time.add_days(day, 1)
+    }
+    count
+}
+
+/// Runs the country's rules for one year.
+priv fn Calendar.fill(c: Calendar, year: i32) -> Year {
+    let y = Year { year, subdivision: c.subdivision.clone(), observed: c.options.observed, language: c.options.language }
+    if year >= c.country.first_year && year <= LAST_YEAR {
+        let rules = c.country.rules
+        rules(mut y)
+    }
+    y
+}
+
+priv fn Year.is_working_day(y: Year, date: std.time.Date) -> bool {
+    if is_weekend(date) { y.worked_weekends.contains(date) } else { !y.has(date) }
+}

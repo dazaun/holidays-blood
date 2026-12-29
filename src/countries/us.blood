@@ -1,0 +1,1047 @@
+/// United States. The sources for the rules are listed in `holidays/countries/united_states.py` of the original.
+namespace holidays.us
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "US"
+        name: "United States"
+        // Independence was declared on July 4th, 1776.
+        first_year: 1777
+        subdivisions: [
+            .{ code: "AK", aliases: ["Alaska"] },
+            .{ code: "AL", aliases: ["Alabama"] },
+            .{ code: "AR", aliases: ["Arkansas"] },
+            .{ code: "AS", aliases: ["American Samoa"] },
+            .{ code: "AZ", aliases: ["Arizona"] },
+            .{ code: "CA", aliases: ["California"] },
+            .{ code: "CO", aliases: ["Colorado"] },
+            .{ code: "CT", aliases: ["Connecticut"] },
+            .{ code: "DC", aliases: ["District of Columbia"] },
+            .{ code: "DE", aliases: ["Delaware"] },
+            .{ code: "FL", aliases: ["Florida"] },
+            .{ code: "GA", aliases: ["Georgia"] },
+            .{ code: "GU", aliases: ["Guam"] },
+            .{ code: "HI", aliases: ["Hawaii"] },
+            .{ code: "IA", aliases: ["Iowa"] },
+            .{ code: "ID", aliases: ["Idaho"] },
+            .{ code: "IL", aliases: ["Illinois"] },
+            .{ code: "IN", aliases: ["Indiana"] },
+            .{ code: "KS", aliases: ["Kansas"] },
+            .{ code: "KY", aliases: ["Kentucky"] },
+            .{ code: "LA", aliases: ["Louisiana"] },
+            .{ code: "MA", aliases: ["Massachusetts"] },
+            .{ code: "MD", aliases: ["Maryland"] },
+            .{ code: "ME", aliases: ["Maine"] },
+            .{ code: "MI", aliases: ["Michigan"] },
+            .{ code: "MN", aliases: ["Minnesota"] },
+            .{ code: "MO", aliases: ["Missouri"] },
+            .{ code: "MP", aliases: ["Northern Mariana Islands"] },
+            .{ code: "MS", aliases: ["Mississippi"] },
+            .{ code: "MT", aliases: ["Montana"] },
+            .{ code: "NC", aliases: ["North Carolina"] },
+            .{ code: "ND", aliases: ["North Dakota"] },
+            .{ code: "NE", aliases: ["Nebraska"] },
+            .{ code: "NH", aliases: ["New Hampshire"] },
+            .{ code: "NJ", aliases: ["New Jersey"] },
+            .{ code: "NM", aliases: ["New Mexico"] },
+            .{ code: "NV", aliases: ["Nevada"] },
+            .{ code: "NY", aliases: ["New York"] },
+            .{ code: "OH", aliases: ["Ohio"] },
+            .{ code: "OK", aliases: ["Oklahoma"] },
+            .{ code: "OR", aliases: ["Oregon"] },
+            .{ code: "PA", aliases: ["Pennsylvania"] },
+            .{ code: "PR", aliases: ["Puerto Rico"] },
+            .{ code: "RI", aliases: ["Rhode Island"] },
+            .{ code: "SC", aliases: ["South Carolina"] },
+            .{ code: "SD", aliases: ["South Dakota"] },
+            .{ code: "TN", aliases: ["Tennessee"] },
+            .{ code: "TX", aliases: ["Texas"] },
+            .{ code: "UM", aliases: ["United States Minor Outlying Islands"] },
+            .{ code: "UT", aliases: ["Utah"] },
+            .{ code: "VA", aliases: ["Virginia"] },
+            .{ code: "VI", aliases: ["Virgin Islands, U.S."] },
+            .{ code: "VT", aliases: ["Vermont"] },
+            .{ code: "WA", aliases: ["Washington"] },
+            .{ code: "WI", aliases: ["Wisconsin"] },
+            .{ code: "WV", aliases: ["West Virginia"] },
+            .{ code: "WY", aliases: ["Wyoming"] },
+        ]
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.label_observed("%s (observed)")
+    // 32 Comp. Gen. 378 (B-112525) of February 27th, 1953.
+    y.observe_since(1953)
+    // Federal holidays were first codified on June 28th, 1870 by 16 Stat. 168.
+    if y.year >= 1871 {
+        y.on(1, 1, "New Year's Day")
+        observe_weekend(mut y)
+        // Public Law 89-554 of September 6th, 1966: a Saturday goes to the last day of this year.
+        if y.year >= 1967 {
+            let next_new_year = std.time.Date { year: y.year + 1, month: 1, day: 1 }
+            y.observe_name(next_new_year, weekend_rule(y), "New Year's Day")
+        }
+    }
+    if y.year >= 1971 {
+        y.nth(-1, .Mon, 5, "Memorial Day")
+    } else if y.year >= 1888 {
+        y.on(5, 30, "Memorial Day")
+    }
+    if y.year >= 2021 {
+        y.on(6, 19, "Juneteenth National Independence Day")
+        observe_weekend(mut y)
+    }
+    if y.year >= 1870 {
+        y.on(7, 4, "Independence Day")
+        observe_weekend(mut y)
+    }
+    if y.year >= 1894 {
+        y.nth(1, .Mon, 9, "Labor Day")
+    }
+    if y.year >= 1862 { thanksgiving(mut y) }
+    if y.year >= 1870 {
+        y.on(12, 25, "Christmas Day")
+        observe_weekend(mut y)
+    }
+    y.once(1777, 12, 18, "Public Thanksgiving and Prayer Day")
+    y.once(1782, 11, 28, "Public Thanksgiving and Prayer Day")
+    y.once(1789, 11, 26, "Public Thanksgiving and Prayer Day")
+    y.once(1795, 2, 19, "Public Thanksgiving and Prayer Day")
+    y.once(1798, 5, 9, "Fasting and Humiliation Day")
+    y.once(1799, 4, 25, "Fasting and Humiliation Day")
+    y.once(1813, 9, 9, "Public Humiliation and Prayer Day")
+    y.once(1815, 4, 13, "Public Humiliation and Prayer Day")
+    most_states(mut y)
+    subdivision_rules(mut y)
+}
+
+/// Sundays go to Monday. Public Law 89-554 of September 6th, 1966 added Saturdays, which go back
+/// to Friday; Massachusetts did not follow.
+priv fn weekend_rule(y: holidays.Year) -> holidays.Rule {
+    if y.year >= 1966 && y.subdivision != "MA" { .SatToPrevFriSunToNextMon } else { .SunToNextMon }
+}
+
+priv fn observe_weekend(mut y: holidays.Year) { y.observe(weekend_rule(y)) }
+
+/// Declared every year since 1862, first by Abraham Lincoln: the last Thursday of November from
+/// 1863 with a few exceptions. Franklin D. Roosevelt moved it to the third Thursday from 1939 to
+/// 1941. Since 1942 it is the fourth one by law.
+priv fn thanksgiving(mut y: holidays.Year) {
+    match y.year {
+        1862 => y.on(4, 10, "Thanksgiving Day")
+        1865 => y.on(12, 7, "Thanksgiving Day")
+        1869 => y.on(11, 18, "Thanksgiving Day")
+        1939 => y.on(11, 23, "Thanksgiving Day")
+        1940 => y.on(11, 21, "Thanksgiving Day")
+        1941 => y.on(11, 20, "Thanksgiving Day")
+        _ => y.nth(if y.year >= 1942 { 4 } else { -1 }, .Thu, 11, "Thanksgiving Day")
+    }
+}
+
+/// Days that most states keep under the same name. The states listed here have another name or
+/// date in `subdivision_rules`, or no such day.
+priv fn most_states(mut y: holidays.Year) {
+    if y.year >= 1986 && !(y.subdivision is "AK" | "AL" | "AR" | "AZ" | "GA" | "ID" | "MS" | "NH") {
+        y.nth(3, .Mon, 1, "Martin Luther King Jr. Day")
+    }
+    if y.year >= 1879 && !(y.subdivision is "AK" | "AL" | "AR" | "DE" | "FL" | "GA" | "IN" | "NM" | "PR" | "VI") {
+        if y.year <= 1970 {
+            y.on(2, 22, "Washington's Birthday")
+        } else if !(y.subdivision is "AZ" | "CA" | "CO" | "HI" | "ID" | "MD" | "MN" | "MT" | "NJ" | "OH" | "OK" | "OR" | "PA" | "SC" | "TN" | "TX" | "UT" | "VA" | "VT" | "WA" | "WV" | "WY") {
+            y.nth(3, .Mon, 2, "Washington's Birthday")
+        }
+    }
+    if y.year >= 1937 && y.subdivision is "" | "AS" | "AZ" | "CT" | "GA" | "ID" | "IL" | "IN" | "MA" | "MD" | "MO" | "MT" | "NJ" | "NY" | "OH" | "PA" | "UT" | "WV" {
+        // Uniform Monday Holiday Act.
+        if y.year >= 1971 {
+            y.nth(2, .Mon, 10, "Columbus Day")
+        } else {
+            y.on(10, 12, "Columbus Day")
+        }
+    }
+    if y.year >= 1938 && y.subdivision != "PR" {
+        // The Uniform Monday Holiday Act moved it; the date of the armistice came back in 1978.
+        if y.between(1971, 1977) {
+            y.nth(4, .Mon, 10, "Veterans Day")
+        } else {
+            y.on(11, 11, if y.year >= 1954 { "Veterans Day" } else { "Armistice Day" })
+            observe_weekend(mut y)
+        }
+    }
+}
+
+priv fn day_after_thanksgiving(mut y: holidays.Year, name: str) {
+    y.add(std.time.add_days(y.nth_date(4, .Thu, 11), 1), name)
+}
+
+/// The Tuesday after the first Monday of November.
+priv fn election_day(mut y: holidays.Year) {
+    y.add(std.time.add_days(y.nth_date(1, .Mon, 11), 1), "Election Day")
+}
+
+/// Christmas Day takes the days after it, so Christmas Eve moves back: on Friday to Thursday, on
+/// Saturday and Sunday to Friday.
+priv fn christmas_eve(mut y: holidays.Year) {
+    y.on(12, 24, "Christmas Eve")
+    // By name, because an observed Christmas Day can lie on the same date.
+    y.observe_name(y.date(12, 24), .FriSatSunToPrevThuFriFri, "Christmas Eve")
+}
+
+/// Every fourth year since George Washington; the 20th Amendment moved it from March to January.
+priv fn inauguration_day(mut y: holidays.Year) {
+    if y.year >= 1789 && (y.year - 1789) % 4 == 0 {
+        if y.year >= 1937 {
+            y.on(1, 20, "Inauguration Day")
+        } else {
+            y.on(3, 4, "Inauguration Day")
+        }
+        y.observe(.SunToNextMon)
+    }
+    // March 4 was a Sunday, long before observed days were regulated.
+    y.once_observed(1877, 3, 5, "Inauguration Day")
+    y.once_observed(1917, 3, 5, "Inauguration Day")
+}
+
+/// Georgia and Indiana keep Washington's Birthday next to Christmas, to make a longer holiday.
+/// This is an observed day only.
+priv fn washingtons_birthday_at_christmas(mut y: holidays.Year) {
+    if y.year < 1971 || !y.observed { return }
+    let christmas = y.date(12, 25)
+    let days = match std.time.weekday(christmas) {
+        .Mon | .Thu => 1
+        .Tue | .Wed | .Fri => -1
+        .Sat | .Sun => -2
+    }
+    y.add(std.time.add_days(christmas, days), "Washington's Birthday")
+}
+
+/// The dates follow the Hindu calendar. The original has them up to 2035.
+priv fn diwali(mut y: holidays.Year) {
+    let name = "Diwali"
+    y.once(2026, 11, 8, name)
+    y.once(2027, 10, 29, name)
+    y.once(2028, 10, 17, name)
+    y.once(2029, 11, 5, name)
+    y.once(2030, 10, 26, name)
+    y.once(2031, 11, 14, name)
+    y.once(2032, 11, 2, name)
+    y.once(2033, 10, 22, name)
+    y.once(2034, 11, 10, name)
+    y.once(2035, 10, 30, name)
+}
+
+priv fn subdivision_rules(mut y: holidays.Year) {
+    match y.subdivision {
+        "AK" => {
+            // Proclamation 3269 from Jan 3, 1959.
+            if y.year <= 1958 {
+                return
+            }
+            // Chapter 109 SLA 1989.
+            if y.year >= 1990 {
+                y.nth(3, .Mon, 1, "Martin Luther King Jr.'s Birthday")
+            } else {
+                y.on(2, 12, "Lincoln's Birthday")
+                observe_weekend(mut y)
+            }
+            if y.year >= 1971 {
+                // Chapter 109 SLA 1989.
+                if y.year >= 1990 {
+                    y.nth(3, .Mon, 2, "Presidents' Day")
+                } else {
+                    y.nth(3, .Mon, 2, "Washington's Birthday")
+                }
+            }
+            y.nth(-1, .Mon, 3, "Seward's Day")
+            if y.year >= 1971 {
+                if y.year >= 2015 {
+                    y.nth(2, .Mon, 10, "Indigenous Peoples' Day")
+                } else {
+                    y.nth(2, .Mon, 10, "Columbus Day")
+                }
+            }
+            y.on(10, 18, "Alaska Day")
+            observe_weekend(mut y)
+        }
+        "AL" => {
+            if y.year >= 1986 {
+                y.nth(3, .Mon, 1, "Martin Luther King, Jr & Robert E. Lee's Birthday")
+            }
+            if y.year >= 1971 {
+                y.nth(3, .Mon, 2, "George Washington & Thomas Jefferson's Birthday")
+            }
+            if y.year >= 1866 {
+                y.nth(4, .Mon, 4, "Confederate Memorial Day")
+            }
+            if y.year >= 1890 {
+                y.nth(1, .Mon, 6, "Jefferson Davis Birthday")
+            }
+            if y.year >= 1971 {
+                if y.year >= 2000 {
+                    y.nth(2, .Mon, 10, "Columbus Day / American Indian Heritage Day / Fraternal Day")
+                } else {
+                    y.nth(2, .Mon, 10, "Columbus Day / Fraternal Day")
+                }
+            }
+        }
+        "AR" => {
+            if y.year >= 1986 {
+                if y.year >= 2018 {
+                    y.nth(3, .Mon, 1, "Martin Luther King Jr. Day")
+                } else {
+                    y.nth(3, .Mon, 1, "Dr. Martin Luther King Jr. and Robert E. Lee's Birthdays")
+                }
+            }
+            if y.year >= 1971 {
+                y.nth(3, .Mon, 2, "George Washington's Birthday and Daisy Gatson Bates Day")
+            }
+        }
+        "AS" => {
+            if y.year >= 1901 {
+                y.on(4, 17, "American Samoa Flag Day")
+                observe_weekend(mut y)
+            }
+            if y.year >= 1983 {
+                y.on(7, 16, "Manu'a Islands Cession Day")
+                observe_weekend(mut y)
+            }
+            y.nth(2, .Sun, 10, "White Sunday")
+        }
+        "AZ" => {
+            if y.year >= 1986 {
+                y.nth(3, .Mon, 1, "Dr. Martin Luther King Jr. / Civil Rights Day")
+            }
+            if y.year >= 1971 {
+                y.nth(3, .Mon, 2, "Lincoln/Washington Presidents' Day")
+            }
+        }
+        "CA" => {
+            if y.between(1971, 2009) {
+                y.on(2, 12, "Lincoln's Birthday")
+                observe_weekend(mut y)
+            }
+            if y.year >= 1971 {
+                y.nth(3, .Mon, 2, "Presidents' Day")
+            }
+            if y.year >= 2014 {
+                y.on(2, 15, "Susan B. Anthony Day")
+            }
+            if y.year >= 1995 {
+                y.on(3, 31, "Cesar Chavez Day")
+                y.observe(.SunToNextMon)
+            }
+            if y.between(1971, 2008) {
+                y.nth(2, .Mon, 10, "Columbus Day")
+            }
+            if y.year >= 1975 {
+                day_after_thanksgiving(mut y, "Day After Thanksgiving")
+            }
+            if y.year >= 2026 {
+                diwali(mut y)
+            }
+        }
+        "CO" => {
+            if y.year >= 1971 {
+                y.nth(3, .Mon, 2, "Washington-Lincoln Day")
+            }
+            if y.year >= 2001 {
+                y.on(3, 31, "Cesar Chavez Day")
+            }
+            if y.year >= 2020 {
+                y.nth(1, .Mon, 10, "Frances Xavier Cabrini Day")
+            }
+        }
+        "CT" => {
+            if y.year >= 1971 {
+                y.on(2, 12, "Lincoln's Birthday")
+                observe_weekend(mut y)
+            }
+            y.good_friday("Good Friday")
+        }
+        "DC" => {
+            inauguration_day(mut y)
+            if y.year >= 2005 {
+                y.on(4, 16, "Emancipation Day")
+                observe_weekend(mut y)
+            }
+            if y.year >= 1971 {
+                if y.year >= 2019 {
+                    y.nth(2, .Mon, 10, "Indigenous Peoples' Day")
+                } else {
+                    y.nth(2, .Mon, 10, "Columbus Day")
+                }
+            }
+        }
+        "DE" => {
+            y.good_friday("Good Friday")
+            if y.between(1971, 2009) {
+                if y.year >= 1990 {
+                    y.nth(3, .Mon, 2, "Presidents' Day")
+                } else {
+                    y.nth(3, .Mon, 2, "Washington's Birthday")
+                }
+            }
+            if y.year >= 2008 && y.year % 2 == 0 {
+                election_day(mut y)
+            }
+            if y.year >= 1975 {
+                day_after_thanksgiving(mut y, "Day After Thanksgiving")
+            }
+        }
+        "FL" => {
+            if y.year >= 2011 {
+                y.on(2, 15, "Susan B. Anthony Day")
+            }
+            if y.year >= 1975 {
+                day_after_thanksgiving(mut y, "Friday After Thanksgiving")
+            }
+        }
+        "GA" => {
+            if y.year >= 1986 {
+                if y.year >= 2012 {
+                    y.nth(3, .Mon, 1, "Martin Luther King Jr. Day")
+                } else {
+                    y.nth(3, .Mon, 1, "Robert E. Lee's Birthday")
+                }
+            }
+            // Georgia took the Confederate names off its calendar in 2016.
+            if y.year >= 2020 {
+                y.good_friday("State Holiday")
+            } else if y.year >= 2016 {
+                y.nth(4, .Mon, 4, "State Holiday")
+            } else if y.year >= 1866 {
+                y.nth(4, .Mon, 4, "Confederate Memorial Day")
+            }
+            if y.year >= 2016 {
+                day_after_thanksgiving(mut y, "State Holiday")
+            } else if y.year >= 1986 {
+                day_after_thanksgiving(mut y, "Robert E. Lee's Birthday")
+            }
+            washingtons_birthday_at_christmas(mut y)
+        }
+        "GU" => {
+            if y.year >= 1970 {
+                y.nth(1, .Mon, 3, "Guam Discovery Day")
+            }
+            y.good_friday("Good Friday")
+            if y.year >= 1945 {
+                y.on(7, 21, "Liberation Day (Guam)")
+            }
+            y.on(11, 2, "All Souls' Day")
+            y.on(12, 8, "Lady of Camarin Day")
+        }
+        "HI" => {
+            if y.year >= 1971 {
+                y.nth(3, .Mon, 2, "Presidents' Day")
+            }
+            if y.year >= 1949 {
+                y.on(3, 26, "Prince Jonah Kuhio Kalanianaole Day")
+                observe_weekend(mut y)
+            }
+            if y.year >= 1872 {
+                y.on(6, 11, "Kamehameha Day")
+                let jun_11 = y.last
+                if y.year >= 2011 {
+                    y.observe_day(jun_11, weekend_rule(y))
+                }
+            }
+            if y.year >= 1959 {
+                y.nth(3, .Fri, 8, "Statehood Day")
+            }
+            if y.year >= 2008 && y.year % 2 == 0 {
+                election_day(mut y)
+            }
+        }
+        "IA" => {
+            if y.year >= 1971 {
+                y.on(2, 12, "Lincoln's Birthday")
+                observe_weekend(mut y)
+            }
+        }
+        "ID" => {
+            if y.year >= 1986 {
+                if y.year >= 2006 {
+                    y.nth(3, .Mon, 1, "Martin Luther King Jr. / Idaho Human Rights Day")
+                } else {
+                    y.nth(3, .Mon, 1, "Martin Luther King Jr. Day")
+                }
+            }
+            if y.year >= 1971 {
+                y.nth(3, .Mon, 2, "Presidents' Day")
+            }
+        }
+        "IL" => {
+            if y.year >= 1971 {
+                y.on(2, 12, "Lincoln's Birthday")
+                observe_weekend(mut y)
+            }
+            if y.year >= 1978 {
+                y.nth(1, .Mon, 3, "Casimir Pulaski Day")
+            }
+            if y.year >= 2008 && y.year % 2 == 0 {
+                election_day(mut y)
+            }
+        }
+        "IN" => {
+            y.good_friday("Good Friday")
+            if y.year >= 2015 || (y.year >= 2006 && y.year % 2 == 0) {
+                y.add(std.time.add_days(y.nth_date(1, .Mon, 5), 1), "Primary Election Day")
+            }
+            if y.year >= 2015 || (y.year >= 2008 && y.year % 2 == 0) {
+                election_day(mut y)
+            }
+            if y.year >= 2010 {
+                day_after_thanksgiving(mut y, "Lincoln's Birthday")
+            }
+            washingtons_birthday_at_christmas(mut y)
+        }
+        "KS" => {
+            if y.year >= 2013 {
+                christmas_eve(mut y)
+            }
+        }
+        "KY" => {
+            y.good_friday("Good Friday")
+            if y.year >= 2013 {
+                y.on(12, 31, "New Year's Eve")
+                observe_weekend(mut y)
+            }
+        }
+        "LA" => {
+            if y.year >= 1857 {
+                y.carnival_tuesday("Mardi Gras")
+            }
+            y.good_friday("Good Friday")
+            if y.year >= 2008 && y.year % 2 == 0 {
+                election_day(mut y)
+            }
+        }
+        "MA" => {
+            if y.year >= 1894 {
+                if y.year >= 1969 {
+                    y.nth(3, .Mon, 4, "Patriots' Day")
+                } else {
+                    y.on(4, 19, "Patriots' Day")
+                }
+            }
+        }
+        "MD" => {
+            inauguration_day(mut y)
+            if y.year >= 1971 {
+                y.nth(3, .Mon, 2, "Presidents' Day")
+            }
+            if y.year >= 2008 {
+                day_after_thanksgiving(mut y, "American Indian Heritage Day")
+            }
+        }
+        "ME" => {
+            if y.year >= 1894 {
+                if y.year >= 1969 {
+                    y.nth(3, .Mon, 4, "Patriots' Day")
+                } else {
+                    y.on(4, 19, "Patriots' Day")
+                }
+            }
+            if y.year >= 1971 {
+                if y.year >= 2019 {
+                    y.nth(2, .Mon, 10, "Indigenous Peoples' Day")
+                } else {
+                    y.nth(2, .Mon, 10, "Columbus Day")
+                }
+            }
+        }
+        "MI" => {
+            if y.year >= 2013 {
+                christmas_eve(mut y)
+                y.on(12, 31, "New Year's Eve")
+                observe_weekend(mut y)
+            }
+            if y.year >= 2008 && y.year % 2 == 0 {
+                election_day(mut y)
+            }
+            if y.year >= 2017 {
+                day_after_thanksgiving(mut y, "Day After Thanksgiving")
+            }
+        }
+        "MN" => {
+            if y.year >= 1971 {
+                y.nth(3, .Mon, 2, "Washington's and Lincoln's Birthday")
+            }
+        }
+        "MO" => {
+            if y.year >= 1949 {
+                y.on(5, 8, "Truman Day")
+                observe_weekend(mut y)
+            }
+        }
+        "MP" => {
+            y.on(3, 24, "Commonwealth Covenant Day")
+            observe_weekend(mut y)
+            y.good_friday("Good Friday")
+            y.nth(2, .Mon, 10, "Commonwealth Cultural Day")
+            if y.year >= 2008 && y.year % 2 == 0 {
+                election_day(mut y)
+            }
+            y.on(11, 4, "Citizenship Day")
+            observe_weekend(mut y)
+            y.on(12, 8, "Constitution Day")
+            observe_weekend(mut y)
+            y.once(2022, 11, 25, "Election Day")
+        }
+        "MS" => {
+            if y.year >= 1986 {
+                y.nth(3, .Mon, 1, "Dr. Martin Luther King Jr. and Robert E. Lee's Birthdays")
+            }
+            if y.year >= 1866 {
+                y.nth(-1, .Mon, 4, "Confederate Memorial Day")
+            }
+        }
+        "MT" => {
+            if y.year >= 1971 {
+                y.nth(3, .Mon, 2, "Lincoln's and Washington's Birthdays")
+            }
+            if y.year >= 2008 && y.year % 2 == 0 {
+                election_day(mut y)
+            }
+        }
+        "NC" => {
+            y.good_friday("Good Friday")
+            if y.year >= 1975 {
+                day_after_thanksgiving(mut y, "Day After Thanksgiving")
+            }
+            if y.year >= 2013 {
+                christmas_eve(mut y)
+            }
+            // If on Saturday or Sunday, observed on Monday
+            // If on Monday, observed on Tuesday
+            if y.year >= 2013 {
+                y.on(12, 26, "Day After Christmas")
+                y.observe_name(y.date(12, 26), .SatSunMonToNextMonTue, "Day After Christmas")
+            }
+        }
+        "NE" => {
+            if y.year >= 1875 {
+                if y.year >= 1989 {
+                    y.nth(-1, .Fri, 4, "Arbor Day")
+                } else {
+                    y.on(4, 22, "Arbor Day")
+                }
+            }
+            if y.year >= 1971 {
+                if y.year >= 2020 {
+                    y.nth(2, .Mon, 10, "Indigenous Peoples' Day")
+                } else {
+                    y.nth(2, .Mon, 10, "Columbus Day")
+                }
+            }
+        }
+        "NH" => {
+            if y.year >= 1986 {
+                y.nth(3, .Mon, 1, "Dr. Martin Luther King Jr. / Civil Rights Day")
+            }
+            if y.year >= 2008 && y.year % 2 == 0 {
+                election_day(mut y)
+            }
+            if y.year >= 1975 {
+                day_after_thanksgiving(mut y, "Day After Thanksgiving")
+            }
+        }
+        "NJ" => {
+            if y.year >= 1971 {
+                y.on(2, 12, "Lincoln's Birthday")
+                observe_weekend(mut y)
+                y.nth(3, .Mon, 2, "Presidents Day")
+            }
+            y.good_friday("Good Friday")
+            if y.year >= 2008 && y.year % 2 == 0 {
+                election_day(mut y)
+            }
+        }
+        "NM" => {
+            if y.year >= 1971 {
+                if y.year >= 2019 {
+                    y.nth(2, .Mon, 10, "Indigenous Peoples' Day")
+                } else {
+                    y.nth(2, .Mon, 10, "Columbus Day")
+                }
+            }
+            day_after_thanksgiving(mut y, "Presidents' Day")
+        }
+        "NV" => {
+            if y.year >= 1933 {
+                if y.year >= 2000 {
+                    y.nth(-1, .Fri, 10, "Nevada Day")
+                } else {
+                    y.on(10, 31, "Nevada Day")
+                }
+                observe_weekend(mut y)
+            }
+            day_after_thanksgiving(mut y, "Family Day")
+        }
+        "NY" => {
+            if y.year >= 1971 {
+                y.on(2, 12, "Lincoln's Birthday")
+                observe_weekend(mut y)
+            }
+            if y.year >= 2004 {
+                y.on(2, 15, "Susan B. Anthony Day")
+            }
+            if y.year >= 2015 || (y.year >= 2008 && y.year % 2 == 0) {
+                election_day(mut y)
+            }
+        }
+        "OH" => {
+            if y.year >= 1971 {
+                y.nth(3, .Mon, 2, "Washington-Lincoln Day")
+            }
+        }
+        "OK" => {
+            if y.year >= 1971 {
+                y.nth(3, .Mon, 2, "Presidents' Day")
+            }
+            if y.year >= 1975 {
+                day_after_thanksgiving(mut y, "Day After Thanksgiving")
+            }
+        }
+        "OR" => {
+            if y.year >= 1971 {
+                y.nth(3, .Mon, 2, "Presidents Day")
+            }
+        }
+        "PA" => {
+            if y.year >= 1971 {
+                y.nth(3, .Mon, 2, "Presidents' Day")
+            }
+            day_after_thanksgiving(mut y, "Day After Thanksgiving")
+        }
+        "PR" => {
+            // Art. 387 of the 1902 Political Code of Puerto Rico.
+            if y.year <= 1902 {
+                return
+            }
+            // Día de Reyes.
+            // Law No. 3 of Mar 27, 1931.
+            if y.year >= 1932 {
+                y.on(1, 6, "Epiphany")
+            }
+            // Natalicio de Eugenio María de Hostos.
+            // Established by Law No. 3 of Mar 15, 1939.
+            // Made movable by Law No. 88 of Jun 27, 1969.
+            // Abolished by Law No. 111 of Jul 29, 2014.
+            if y.between(1940, 2014) {
+                // Birthday of Eugenio María de Hostos.
+                if y.year >= 1971 {
+                    y.nth(2, .Mon, 1, "Birthday of Eugenio María de Hostos")
+                } else {
+                    y.on(1, 11, "Birthday of Eugenio María de Hostos")
+                    y.observe(.SunToNextMon)
+                }
+            }
+            // ...Día de las Mujeres y Hombres Próceres de Puerto Rico.
+            // Law No. 152 of Jul 23, 2018.
+            // George Washington Day, Presidents' Day, and the Day of the Women and Men
+            // Heroes of Puerto Rico.
+            // ...Día del Prócer y la Mujer Ilustre de Puerto Rico.
+            // Law No. 40 of Mar 25, 2015.
+            // George Washington Day, Presidents' Day, and the Day of the Hero
+            // and the Illustrious Woman of Puerto Rico.
+            // ...Día de los Próceres Puertorriqueños.
+            // Law No. 111 of Jul 29, 2014.
+            // George Washington Day, Presidents' Day, and the Puerto Rican Heroes Day.
+            if y.year >= 1971 {
+                if y.year >= 2019 {
+                    y.nth(3, .Mon, 2, "George Washington Day, Presidents' Day, and the Day of the Women and Men Heroes of Puerto Rico")
+                } else if y.year >= 2016 {
+                    y.nth(3, .Mon, 2, "George Washington Day, Presidents' Day, and the Day of the Hero and the Illustrious Woman of Puerto Rico")
+                } else if y.year >= 2015 {
+                    y.nth(3, .Mon, 2, "George Washington Day, Presidents' Day, and the Puerto Rican Heroes Day")
+                } else {
+                    y.nth(3, .Mon, 2, "George Washington Day")
+                }
+            } else {
+                if y.year >= 2019 {
+                    y.on(2, 22, "George Washington Day, Presidents' Day, and the Day of the Women and Men Heroes of Puerto Rico")
+                } else if y.year >= 2016 {
+                    y.on(2, 22, "George Washington Day, Presidents' Day, and the Day of the Hero and the Illustrious Woman of Puerto Rico")
+                } else if y.year >= 2015 {
+                    y.on(2, 22, "George Washington Day, Presidents' Day, and the Puerto Rican Heroes Day")
+                } else {
+                    y.on(2, 22, "George Washington Day")
+                }
+                y.observe(.SunToNextMon)
+            }
+            // Día de la Abolición de la Esclavitud.
+            y.on(3, 22, "Emancipation Day")
+            y.observe(.SunToNextMon)
+            // Viernes Santo.
+            y.good_friday("Good Friday")
+            // Día de José de Diego.
+            // Established by Law No. 3 of Apr 9, 1925.
+            // Made movable by Law No. 88 of Jun 27, 1969.
+            // Abolished by Law No. 111 of Jul 29, 2014.
+            if y.between(1925, 2014) {
+                if y.year >= 1971 {
+                    y.nth(3, .Mon, 4, "José de Diego Day")
+                } else {
+                    y.on(4, 16, "José de Diego Day")
+                    y.observe(.SunToNextMon)
+                }
+            }
+            // Día de Luis Muñoz Rivera.
+            // Established by Law No. 47 of Dec 1, 1917.
+            // Made movable by Law No. 88 of Jun 27, 1969.
+            // Abolished by Law No. 111 of Jul 29, 2014.
+            if y.between(1918, 2014) {
+                if y.year >= 1971 {
+                    y.nth(3, .Mon, 7, "Luis Muñoz Rivera Day")
+                } else {
+                    y.on(7, 17, "Luis Muñoz Rivera Day")
+                    y.observe(.SunToNextMon)
+                }
+            }
+            // Día de la Ocupación / Día de la Constitución del Estado Libre Asociado de Puerto Rico.
+            // Renamed by Law No. 1 of Aug 1, 1952.
+            if y.year >= 1953 {
+                y.on(7, 25, "Puerto Rico Constitution Day")
+            } else {
+                y.on(7, 25, "Occupation Day")
+            }
+            y.observe(.SunToNextMon)
+            // Día de José Celso Barbosa.
+            // Established by Law No. 97 of May 6, 1938.
+            // Abolished by Law No. 111 of Jul 29, 2014.
+            if y.between(1938, 2014) {
+                // Made movable by Law No. 88 of Jun 27, 1969.
+                // Made fixed by:
+                // Law No. 39 of Jul 11, 1994 (for 1994),
+                // Law No. 76 of Jul 6, 1995.
+                if y.between(1971, 1993) {
+                    y.nth(4, .Mon, 7, "José Celso Barbosa Day")
+                } else {
+                    y.on(7, 27, "José Celso Barbosa Day")
+                    y.observe(.SunToNextMon)
+                }
+            }
+            // Día de la Raza.
+            // Established by Joint Resolution No. 31 of Aug 18, 1913.
+            // Made movable by Law No. 88 of Jun 27, 1969.
+            // Made fixed by Law No. 260 of Jul 30, 1974.
+            // Made movable by Law No. 111 of Jul 29, 2014.
+            if y.year >= 1913 {
+                if y.between(1971, 1973) || y.year >= 2014 {
+                    y.nth(2, .Mon, 10, "Columbus Day")
+                } else {
+                    y.on(10, 12, "Columbus Day")
+                    y.observe(.SunToNextMon)
+                }
+            }
+            // Día del Armisticio / Día del Veterano.
+            // The exact year of holiday appearance is currently uncertain.
+            if y.year >= 1938 {
+                // Renamed by Law No. 129 of Jun 13, 1980.
+                if y.year >= 1980 {
+                    y.on(11, 11, "Veterans Day")
+                } else {
+                    y.on(11, 11, "Armistice Day")
+                }
+                y.observe(.SunToNextMon)
+            }
+            // Día del Descubrimiento de Puerto Rico.
+            // Established by Law No. 91 of May 6, 1938.
+            if y.year >= 1938 {
+                // Día de la Puertorriqueñidad.
+                // Renamed by Law No. 117 of Dec 23, 2022.
+                // Día de la Cultura Puertorriqueña y el Descubrimiento de Puerto Rico.
+                // Renamed by Law No. 111 of Jul 29, 2014.
+                if y.year >= 2023 {
+                    y.on(11, 19, "Puerto Rican Identity Day")
+                } else if y.year >= 2014 {
+                    y.on(11, 19, "Puerto Rican Culture and Discovery of Puerto Rico Day")
+                } else {
+                    y.on(11, 19, "Discovery of Puerto Rico Day")
+                }
+                y.observe(.SunToNextMon)
+            }
+        }
+        "RI" => {
+            if y.year >= 1948 {
+                y.nth(2, .Mon, 8, "Victory Day")
+            }
+            if y.year >= 1971 {
+                if y.year >= 2022 {
+                    y.nth(2, .Mon, 10, "Indigenous Peoples' Day / Columbus Day")
+                } else {
+                    y.nth(2, .Mon, 10, "Columbus Day")
+                }
+            }
+        }
+        "SC" => {
+            if y.year >= 1971 {
+                y.nth(3, .Mon, 2, "President's Day")
+            }
+            if y.year >= 1866 {
+                y.nth(4, .Mon, 4, "Confederate Memorial Day")
+            }
+        }
+        "SD" => {
+            if y.year >= 1937 {
+                if y.year >= 1990 {
+                    y.nth(2, .Mon, 10, "Native Americans' Day")
+                } else if y.year >= 1970 {
+                    y.nth(2, .Mon, 10, "Columbus Day")
+                } else {
+                    y.on(10, 12, "Columbus Day")
+                }
+            }
+        }
+        "TN" => {
+            if y.year >= 1971 {
+                y.nth(3, .Mon, 2, "President's Day")
+            }
+            y.good_friday("Good Friday")
+        }
+        "TX" => {
+            if y.year >= 1931 {
+                y.on(1, 19, "Confederate Memorial Day")
+            }
+            if y.year >= 1971 {
+                y.nth(3, .Mon, 2, "Presidents' Day")
+            }
+            if y.year >= 1874 {
+                y.on(3, 2, "Texas Independence Day")
+            }
+            if y.year >= 2000 {
+                y.on(3, 31, "Cesar Chavez Day")
+            }
+            y.good_friday("Good Friday")
+            if y.year >= 1875 {
+                y.on(4, 21, "San Jacinto Day")
+            }
+            if y.year >= 1980 {
+                y.on(6, 19, "Emancipation Day In Texas")
+            }
+            if y.year >= 1973 {
+                y.on(8, 27, "Lyndon Baines Johnson Day")
+            }
+            if y.year >= 1975 {
+                day_after_thanksgiving(mut y, "Friday After Thanksgiving")
+            }
+            if y.year >= 1981 {
+                christmas_eve(mut y)
+                y.on(12, 26, "Day After Christmas")
+            }
+        }
+        "UT" => {
+            if y.year >= 1971 {
+                y.nth(3, .Mon, 2, "Washington and Lincoln Day")
+            }
+            if y.year >= 1849 {
+                y.on(7, 24, "Pioneer Day")
+                observe_weekend(mut y)
+            }
+        }
+        "VA" => {
+            if y.between(1889, 2020) {
+                if y.year >= 2000 {
+                    y.add(std.time.add_days(y.nth_date(3, .Mon, 1), -3), "Lee Jackson Day")
+                } else if y.year >= 1983 {
+                    y.nth(3, .Mon, 1, "Lee Jackson Day")
+                } else {
+                    y.on(1, 19, "Lee Jackson Day")
+                }
+            }
+            inauguration_day(mut y)
+            if y.year >= 1971 {
+                y.nth(3, .Mon, 2, "George Washington Day")
+                if y.year >= 2020 {
+                    y.nth(2, .Mon, 10, "Indigenous Peoples' Day")
+                } else {
+                    y.nth(2, .Mon, 10, "Columbus Day")
+                }
+            }
+            if y.year >= 2020 {
+                election_day(mut y)
+            }
+            if y.year >= 1975 {
+                day_after_thanksgiving(mut y, "Day After Thanksgiving")
+            }
+        }
+        "VI" => {
+            y.on(1, 6, "Three Kings Day")
+            if y.year >= 1879 {
+                if y.year >= 1971 {
+                    y.nth(3, .Mon, 2, "Presidents' Day")
+                } else {
+                    y.on(2, 22, "Presidents' Day")
+                }
+            }
+            y.on(3, 31, "Transfer Day")
+            y.holy_thursday("Holy Thursday")
+            y.good_friday("Good Friday")
+            y.easter_monday("Easter Monday")
+            y.on(7, 3, "Emancipation Day")
+            if y.year >= 1937 {
+                if y.year >= 1970 {
+                    y.nth(2, .Mon, 10, "Columbus Day and Puerto Rico Friendship Day")
+                } else {
+                    y.on(10, 12, "Columbus Day and Puerto Rico Friendship Day")
+                }
+            }
+            y.on(11, 1, "Liberty Day")
+            y.on(12, 26, "Christmas Second Day")
+        }
+        "VT" => {
+            if y.year >= 1971 {
+                y.nth(3, .Mon, 2, "Presidents' Day")
+            }
+            if y.year >= 1800 {
+                y.nth(1, .Tue, 3, "Town Meeting Day")
+            }
+            if y.year >= 1778 {
+                y.on(8, 16, "Bennington Battle Day")
+                observe_weekend(mut y)
+            }
+        }
+        "WA" => {
+            if y.year >= 1971 {
+                y.nth(3, .Mon, 2, "Presidents' Day")
+            }
+            if y.year >= 2014 {
+                day_after_thanksgiving(mut y, "Native American Heritage Day")
+            }
+        }
+        "WI" => {
+            if y.year >= 1976 {
+                y.on(2, 15, "Susan B. Anthony Day")
+            }
+            if y.year >= 2012 {
+                christmas_eve(mut y)
+                y.on(12, 31, "New Year's Eve")
+                observe_weekend(mut y)
+            }
+        }
+        "WV" => {
+            if y.year >= 1971 {
+                y.nth(3, .Mon, 2, "Presidents' Day")
+            }
+            if y.year >= 1927 {
+                y.on(6, 20, "West Virginia Day")
+                observe_weekend(mut y)
+            }
+            if y.year >= 2008 && y.year % 2 == 0 {
+                election_day(mut y)
+            }
+            if y.year >= 1975 {
+                day_after_thanksgiving(mut y, "Day After Thanksgiving")
+            }
+        }
+        "WY" => {
+            if y.year >= 1971 {
+                y.nth(3, .Mon, 2, "President's Day")
+            }
+        }
+        _ => {}
+    }
+}

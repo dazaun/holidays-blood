@@ -1,0 +1,274 @@
+/// Canada. The sources for the rules are listed in `holidays/countries/canada.py` of the original.
+namespace holidays.ca
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "CA"
+        name: "Canada"
+        // %s (observed).
+        first_year: 1867
+        subdivisions: [
+            .{ code: "AB", aliases: ["Alberta"] },
+            .{ code: "BC", aliases: ["British Columbia", "Colombie-Britannique"] },
+            .{ code: "MB", aliases: ["Manitoba"] },
+            .{ code: "NB", aliases: ["New Brunswick", "Nouveau-Brunswick"] },
+            .{ code: "NL", aliases: ["Newfoundland and Labrador", "Terre-Neuve-et-Labrador"] },
+            .{ code: "NS", aliases: ["Nova Scotia", "Nouvelle-Écosse"] },
+            .{ code: "NT", aliases: ["Northwest Territories", "Territoires du Nord-Ouest"] },
+            .{ code: "NU", aliases: ["Nunavut"] },
+            .{ code: "ON", aliases: ["Ontario"] },
+            .{ code: "PE", aliases: ["Prince Edward Island", "Île-du-Prince-Édouard"] },
+            .{ code: "QC", aliases: ["Quebec", "Québec"] },
+            .{ code: "SK", aliases: ["Saskatchewan"] },
+            .{ code: "YT", aliases: ["Yukon"] },
+        ]
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.label_observed("%s (observed)")
+    y.on(1, 1, "New Year's Day")
+    y.observe(.SatSunToNextMon)
+    y.good_friday("Good Friday")
+    if y.year >= 1879 {
+        y.on(7, 1, if y.year >= 1983 { "Canada Day" } else { "Dominion Day" })
+    }
+    if y.year >= 1894 {
+        y.nth(1, .Mon, 9, "Labour Day", "Labor Day")
+    }
+    y.on(12, 25, "Christmas Day")
+    y.observe(.SatSunToNextMon)
+    subdivision_rules(mut y)
+}
+
+/// Shared a day with the armistice in the 1920s. The election of 1935 moved it once.
+priv fn thanksgiving_day(mut y: holidays.Year) {
+    if y.year >= 1931 {
+        if y.year == 1935 {
+            y.on(10, 24, "Thanksgiving Day")
+        } else {
+            y.nth(2, .Mon, 10, "Thanksgiving Day")
+        }
+    } else if y.year >= 1921 {
+        y.weekday_until(.Mon, 11, 12, "Armistice Day")
+    }
+}
+
+/// The Monday before May 25.
+priv fn victoria_day(mut y: holidays.Year) {
+    if y.year >= 1953 {
+        y.weekday_until(.Mon, 5, 24, "Victoria Day")
+    } else if y.year >= 1901 {
+        y.on(5, 24, "Victoria Day")
+        y.observe(.SunToNextMon)
+    }
+}
+
+priv fn subdivision_rules(mut y: holidays.Year) {
+    match y.subdivision {
+        "AB" => {
+            if y.year >= 1990 {
+                y.nth(3, .Mon, 2, "Family Day")
+            }
+            victoria_day(mut y)
+            if y.year >= 1879 {
+                y.observe_day(.Some(y.date(7, 1)), .SunToNextMon)
+            }
+            thanksgiving_day(mut y)
+            if y.year >= 1931 {
+                y.on(11, 11, "Remembrance Day")
+                y.observe(.SatSunToNextMon)
+            }
+        }
+        "BC" => {
+            if y.year >= 2013 {
+                if y.year >= 2019 {
+                    y.nth(3, .Mon, 2, "Family Day")
+                } else {
+                    y.nth(2, .Mon, 2, "Family Day")
+                }
+            }
+            victoria_day(mut y)
+            if y.year >= 1879 {
+                y.observe_day(.Some(y.date(7, 1)), .SunToNextMon)
+            }
+            // https://en.wikipedia.org/wiki/Civic_Holiday#British_Columbia
+            if y.year >= 1974 {
+                y.nth(1, .Mon, 8, "British Columbia Day")
+            }
+            if y.year >= 2023 {
+                y.on(9, 30, "National Day for Truth and Reconciliation")
+                y.observe(.SatSunToNextMon)
+            }
+            thanksgiving_day(mut y)
+            if y.year >= 1931 {
+                y.on(11, 11, "Remembrance Day")
+            }
+            y.once(2022, 9, 19, "Funeral of Her Majesty the Queen Elizabeth II")
+        }
+        "MB" => {
+            if y.year >= 2008 {
+                y.nth(3, .Mon, 2, "Louis Riel Day")
+            }
+            victoria_day(mut y)
+            if y.year >= 2024 {
+                y.on(9, 30, "National Day for Truth and Reconciliation")
+                y.observe(.SatSunToNextMon)
+            }
+            thanksgiving_day(mut y)
+        }
+        "NB" => {
+            if y.year >= 2018 {
+                y.nth(3, .Mon, 2, "Family Day")
+            }
+            // https://en.wikipedia.org/wiki/Civic_Holiday#New_Brunswick
+            if y.year >= 1975 {
+                y.nth(1, .Mon, 8, "New Brunswick Day")
+            }
+            if y.year >= 1931 {
+                y.on(11, 11, "Remembrance Day")
+            }
+            y.once(2022, 9, 19, "Funeral of Her Majesty the Queen Elizabeth II")
+        }
+        "NL" => {
+            if y.year >= 1917 {
+                y.on(7, 1, "Memorial Day")
+            }
+            if y.year >= 1879 {
+                y.observe_day(.Some(y.date(7, 1)), .SatSunToNextMon)
+            }
+            if y.year >= 1931 {
+                y.on(11, 11, "Remembrance Day")
+                y.observe(.SatSunToNextMon)
+            }
+            y.once(2022, 9, 19, "Funeral of Her Majesty the Queen Elizabeth II")
+        }
+        "NS" => {
+            // https://web.archive.org/web/20240611215326/https://novascotia.ca/lae/employmentrights/NovaScotiaHeritageDay.asp
+            if y.year >= 2015 {
+                y.nth(3, .Mon, 2, "Heritage Day")
+            }
+            if y.year >= 1981 {
+                y.on(11, 11, "Remembrance Day")
+                y.observe(.SatSunToNextMon)
+            }
+            y.once(2022, 9, 19, "Funeral of Her Majesty the Queen Elizabeth II")
+        }
+        "NT" => {
+            victoria_day(mut y)
+            if y.year >= 2001 {
+                y.on(6, 21, "National Aboriginal Day")
+            }
+            if y.year >= 1900 {
+                y.nth(1, .Mon, 8, "Civic Holiday")
+            }
+            if y.year >= 2022 {
+                y.on(9, 30, "National Day for Truth and Reconciliation")
+            }
+            thanksgiving_day(mut y)
+            if y.year >= 1931 {
+                y.on(11, 11, "Remembrance Day")
+            }
+        }
+        "NU" => {
+            victoria_day(mut y)
+            if y.year >= 2020 {
+                y.on(7, 9, "Nunavut Day")
+            }
+            if y.year >= 1900 {
+                y.nth(1, .Mon, 8, "Civic Holiday")
+            }
+            if y.year >= 2022 {
+                y.on(9, 30, "National Day for Truth and Reconciliation")
+            }
+            thanksgiving_day(mut y)
+            if y.year >= 1931 {
+                y.on(11, 11, "Remembrance Day")
+            }
+        }
+        "ON" => {
+            // Proclamation of Oct 12, 2007.
+            if y.year >= 2008 {
+                y.nth(3, .Mon, 2, "Family Day")
+            }
+            victoria_day(mut y)
+            thanksgiving_day(mut y)
+            y.on(12, 26, "Boxing Day")
+            y.observe(.SatSunToNextMonTue)
+        }
+        "PE" => {
+            if y.year >= 2009 {
+                if y.year >= 2010 {
+                    y.nth(3, .Mon, 2, "Islander Day")
+                } else {
+                    y.nth(2, .Mon, 2, "Islander Day")
+                }
+            }
+            if y.year >= 1879 {
+                y.observe_day(.Some(y.date(7, 1)), .SatSunToNextMon)
+            }
+            if y.year >= 2022 {
+                y.on(9, 30, "National Day for Truth and Reconciliation")
+            }
+            if y.year >= 1931 {
+                y.on(11, 11, "Remembrance Day")
+                y.observe(.SatSunToNextMon)
+            }
+            y.once(2022, 9, 19, "Funeral of Her Majesty the Queen Elizabeth II")
+        }
+        "QC" => {
+            if y.year >= 2003 {
+                y.weekday_until(.Mon, 5, 24, "National Patriots' Day")
+            }
+            if y.year >= 1925 {
+                y.on(6, 24, "Saint Jean Baptiste Day", "Saint John the Baptist Day")
+                y.observe(.SunToNextMon)
+            }
+            if y.year >= 1879 {
+                y.observe_day(.Some(y.date(7, 1)), .SunToNextMon)
+            }
+            thanksgiving_day(mut y)
+        }
+        "SK" => {
+            if y.year >= 2007 {
+                y.nth(3, .Mon, 2, "Family Day")
+            }
+            victoria_day(mut y)
+            if y.year >= 1879 {
+                y.observe_day(.Some(y.date(7, 1)), .SatSunToNextMon)
+            }
+            // https://en.wikipedia.org/wiki/Civic_Holiday#Saskatchewan
+            if y.year >= 1900 {
+                y.nth(1, .Mon, 8, "Saskatchewan Day")
+            }
+            thanksgiving_day(mut y)
+            if y.year >= 1931 {
+                y.on(11, 11, "Remembrance Day")
+                y.observe(.SatSunToNextMon)
+            }
+        }
+        "YT" => {
+            victoria_day(mut y)
+            if y.year >= 2017 {
+                y.on(6, 21, "National Aboriginal Day")
+            }
+            if y.year >= 1879 {
+                y.observe_day(.Some(y.date(7, 1)), .SatSunToNextMon)
+            }
+            if y.year >= 1912 {
+                y.nth(3, .Mon, 8, "Discovery Day")
+            }
+            if y.year >= 2023 {
+                y.on(9, 30, "National Day for Truth and Reconciliation")
+            }
+            thanksgiving_day(mut y)
+            if y.year >= 1931 {
+                y.on(11, 11, "Remembrance Day")
+                y.observe(.SatSunToNextMon)
+            }
+            y.once(2022, 9, 19, "Funeral of Her Majesty the Queen Elizabeth II")
+        }
+        _ => {}
+    }
+}

@@ -1,0 +1,51 @@
+/// The list of countries. A new country needs a file in `countries/`, its code in `CODES` and a
+/// line in `find_country`.
+namespace holidays
+
+priv const CODES: [str; 36] = [
+    "AT", "AU", "BE", "BG", "CA", "CH", "CY", "CZ", "DE", "DK", "EE", "ES",
+    "FI", "FR", "GB", "GR", "HR", "HU", "IE", "IS", "IT", "LI", "LT", "LU",
+    "LV", "MT", "NL", "NO", "NZ", "PL", "PT", "RO", "SE", "SI", "SK", "US",
+]
+
+priv fn find_country(code: str) -> Option<Country> {
+    match code {
+        "AT" => .Some(holidays.at.country())
+        "AU" => .Some(holidays.au.country())
+        "BE" => .Some(holidays.be.country())
+        "BG" => .Some(holidays.bg.country())
+        "CA" => .Some(holidays.ca.country())
+        "CH" => .Some(holidays.ch.country())
+        "CY" => .Some(holidays.cy.country())
+        "CZ" => .Some(holidays.cz.country())
+        "DE" => .Some(holidays.de.country())
+        "DK" => .Some(holidays.dk.country())
+        "EE" => .Some(holidays.ee.country())
+        "ES" => .Some(holidays.es.country())
+        "FI" => .Some(holidays.fi.country())
+        "FR" => .Some(holidays.fr.country())
+        "GB" => .Some(holidays.gb.country())
+        "GR" => .Some(holidays.gr.country())
+        "HR" => .Some(holidays.hr.country())
+        "HU" => .Some(holidays.hu.country())
+        "IE" => .Some(holidays.ie.country())
+        "IS" => .Some(holidays.is.country())
+        "IT" => .Some(holidays.it.country())
+        "LI" => .Some(holidays.li.country())
+        "LT" => .Some(holidays.lt.country())
+        "LU" => .Some(holidays.lu.country())
+        "LV" => .Some(holidays.lv.country())
+        "MT" => .Some(holidays.mt.country())
+        "NL" => .Some(holidays.nl.country())
+        "NO" => .Some(holidays.no.country())
+        "NZ" => .Some(holidays.nz.country())
+        "PL" => .Some(holidays.pl.country())
+        "PT" => .Some(holidays.pt.country())
+        "RO" => .Some(holidays.ro.country())
+        "SE" => .Some(holidays.se.country())
+        "SI" => .Some(holidays.si.country())
+        "SK" => .Some(holidays.sk.country())
+        "US" => .Some(holidays.us.country())
+        _ => .None
+    }
+}

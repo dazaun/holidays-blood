@@ -1,0 +1,32 @@
+/// Belgium. The sources for the rules are listed in `holidays/countries/belgium.py` of the original.
+namespace holidays.be
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "BE"
+        name: "Belgium"
+        first_year: 1901
+        // The communities differ only in their school holidays, which are not public holidays.
+        subdivisions: [
+            .{ code: "Flemish" },
+            .{ code: "French" },
+            .{ code: "German" },
+        ]
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.on(1, 1, "Nieuwjaar", "New Year's Day")
+    y.easter_sunday("Pasen", "Easter Sunday")
+    y.easter_monday("Paasmaandag", "Easter Monday")
+    y.on(5, 1, "Dag van de Arbeid", "Labor Day")
+    y.ascension_day("O. L. H. Hemelvaart", "Ascension Day")
+    y.pentecost("Pinksteren", "Pentecost")
+    y.pentecost_monday("Pinkstermaandag", "Pentecost Monday")
+    y.on(7, 21, "Nationale feestdag", "National Day")
+    y.on(8, 15, "O. L. V. Hemelvaart", "Assumption Day")
+    y.on(11, 1, "Allerheiligen", "All Saints' Day")
+    y.on(11, 11, "Wapenstilstand", "Armistice Day")
+    y.on(12, 25, "Kerstmis", "Christmas Day")
+}

@@ -1,0 +1,51 @@
+/// Norway. The sources for the rules are listed in `holidays/countries/norway.py` of the original.
+namespace holidays.no
+
+pub fn country() -> holidays.Country {
+    holidays.Country {
+        code: "NO"
+        name: "Norway"
+        first_year: 1901
+        subdivisions: [
+            .{ code: "03", aliases: ["Oslo"] },
+            .{ code: "11", aliases: ["Rogaland"] },
+            .{ code: "15", aliases: ["Møre og Romsdal"] },
+            .{ code: "18", aliases: ["Nordland"] },
+            .{ code: "21", aliases: ["Svalbard"] },
+            .{ code: "22", aliases: ["Jan Mayen"] },
+            .{ code: "31", aliases: ["Østfold"] },
+            .{ code: "32", aliases: ["Akershus"] },
+            .{ code: "33", aliases: ["Buskerud"] },
+            .{ code: "34", aliases: ["Innlandet"] },
+            .{ code: "39", aliases: ["Vestfold"] },
+            .{ code: "40", aliases: ["Telemark"] },
+            .{ code: "42", aliases: ["Agder"] },
+            .{ code: "46", aliases: ["Vestland"] },
+            .{ code: "50", aliases: ["Trööndelage", "Trøndelag"] },
+            .{ code: "55", aliases: ["Romssa", "Troms", "Tromssan"] },
+            .{ code: "56", aliases: ["Finmarkun", "Finnmark", "Finnmárkku"] },
+        ]
+        rules
+    }
+}
+
+priv fn rules(mut y: holidays.Year) {
+    y.on(1, 1, "Første nyttårsdag", "New Year's Day")
+    y.holy_thursday("Skjærtorsdag", "Maundy Thursday")
+    y.good_friday("Langfredag", "Good Friday")
+    y.easter_sunday("Første påskedag", "Easter Sunday")
+    y.easter_monday("Andre påskedag", "Easter Monday")
+    // Source: https://web.archive.org/web/20250102052441/https://lovdata.no/dokument/NL/lov/1947-04-26-1
+    if y.year >= 1947 {
+        y.on(5, 1, "Arbeidernes dag", "Labor Day")
+        y.on(5, 17, "Grunnlovsdag", "Constitution Day")
+    }
+    y.ascension_day("Kristi himmelfartsdag", "Ascension Day")
+    y.pentecost("Første pinsedag", "Pentecost")
+    y.pentecost_monday("Andre pinsedag", "Pentecost Monday")
+    // According to https://no.wikipedia.org/wiki/Første_juledag,
+    // these dates are only valid from year > 1700
+    // Wikipedia has no source for the statement, so leaving this be for now
+    y.on(12, 25, "Første juledag", "Christmas Day")
+    y.on(12, 26, "Andre juledag", "Second Day of Christmas")
+}

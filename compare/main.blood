@@ -1,0 +1,117 @@
+/// The program behind `compare.py`. It prints everything the library knows in a form that is easy
+/// to compare line by line. Observed days are shown as `1` (included) and `0` (left out).
+///
+/// ```text
+/// holidays-compare places               COUNTRY|FIRST_YEAR|SUBDIVISION|ALIAS;ALIAS
+/// holidays-compare days FROM TO [CODE]  COUNTRY|SUBDIVISION|OBSERVED|LANGUAGE|DATE|NAME; NAME
+/// holidays-compare work FROM TO [CODE]  COUNTRY|SUBDIVISION|OBSERVED|YEAR|WORKING DAYS|DATES
+/// ```
+namespace holidays_compare
+
+priv const USAGE: str = "usage: holidays-compare places | days FROM TO [CODE] | work FROM TO [CODE]\n"
+
+/// Distances for `Calendar.add_working_days`: one step, no step, and across the end of a year.
+priv const STEPS: [i64; 6] = [-300, -1, 0, 1, 25, 300]
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, holidays.Error } {
+    let args = std.os.args()
+    let out = std.io.StdoutWriter.with_capacity(1 << 16)
+    let command = if args.is_empty() { "" } else { args[0] }
+    if command == "places" && args.len() == 1 {
+        print_places(mut out)?
+    } else if command is "days" | "work" && args.len() is 3 | 4 {
+        let (.Some(from), .Some(to)) = (year(args[1]), year(args[2])) else { return usage() }
+        for country in holidays.countries() {
+            if args.len() == 4 && args[3] != country.code { continue }
+            for place in places(country) {
+                if command == "days" {
+                    print_days(mut out, country.code, place, from, to)?
+                } else {
+                    print_work(mut out, country.code, place, from, to)?
+                }
+            }
+        }
+    } else {
+        return usage()
+    }
+    out.finish()?
+    0
+}
+
+priv fn usage() -> u8 needs { std.sys.Stdio } {
+    std.sys.Stdio.eprintln(USAGE)
+    2
+}
+
+priv fn year(text: str) -> Option<i32> {
+    let number = std.num.parse_i64(text) ?? return .None
+    if number >= 1 && number <= 9999 { .Some(number.to_i32()) } else { .None }
+}
+
+/// The whole country first, then every subdivision.
+priv fn places(country: holidays.Country) -> Vec<str> {
+    let codes: Vec<str> = [""]
+    for part in country.subdivisions { codes.push(part.code.clone()) }
+    codes
+}
+
+priv fn print_places(mut out: std.io.StdoutWriter) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    for country in holidays.countries() {
+        out.write_str("${country.code}|${country.first_year}||\n")?
+        for part in country.subdivisions {
+            out.write_str("${country.code}|${country.first_year}|${part.code}|${std.text.join(part.aliases, ";")}\n")?
+        }
+    }
+}
+
+priv fn print_days(mut out: std.io.StdoutWriter, country: str, place: str, from: i32, to: i32) needs { std.sys.Stdio } fails { std.sys.IoError, holidays.Error } {
+    for observed in [true, false] {
+        for language in [holidays.Language.Local, holidays.Language.English] {
+            let calendar = holidays.calendar(country, place, observed: observed, language: language)?
+            let shown = if observed { "1" } else { "0" }
+            let tag = if language == .Local { "local" } else { "en" }
+            let start = "$country|$place|$shown|$tag|"
+            for year in from..=to {
+                let last: Option<std.time.Date> = .None
+                for day in calendar.year(year) {
+                    if last == .Some(day.date) {
+                        out.write_str("; ")?
+                    } else {
+                        if last.is_some() { out.write_byte('\n')? }
+                        out.write_str(start)?
+                        out.write_str(std.time.format_date(day.date))?
+                        out.write_byte('|')?
+                    }
+                    out.write_str(day.name)?
+                    last = .Some(day.date)
+                }
+                if last.is_some() { out.write_byte('\n')? }
+            }
+        }
+    }
+}
+
+/// The working days of a year as one digit for every five days, then where each of `STEPS` leads
+/// from the first of January and the first of July.
+priv fn print_work(mut out: std.io.StdoutWriter, country: str, place: str, from: i32, to: i32) needs { std.sys.Stdio } fails { std.sys.IoError, holidays.Error } {
+    for observed in [true, false] {
+        let calendar = holidays.calendar(country, place, observed: observed)?
+        let shown = if observed { "1" } else { "0" }
+        for year in from..=to {
+            out.write_str("$country|$place|$shown|$year|")?
+            let first = std.time.Date { year, month: 1, day: 1 }
+            for block in 0i64..73 {
+                let day = std.time.add_days(first, block * 5)
+                out.write_str("${calendar.count_working_days(day, std.time.add_days(day, 4))}")?
+            }
+            for month in [std.time.Month(1), std.time.Month(7)] {
+                for step in STEPS {
+                    let day = calendar.add_working_days(std.time.Date { year, month, day: 1 }, step)
+                    out.write_byte('|')?
+                    out.write_str(std.time.format_date(day))?
+                }
+            }
+            out.write_byte('\n')?
+        }
+    }
+}
