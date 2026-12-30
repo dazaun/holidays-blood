@@ -7,7 +7,7 @@ calculated for any year. It is a port of the Python library
 It is pure Blood: `caps: []`, no clock, no files, no network, no FFI, no dependencies. You pass the year
 or the date.
 
-- **Blood is pre-alpha**, and so is this package. It was written with Blood 0.0.26; another version may
+- **Blood is pre-alpha**, and so is this package. It was written with Blood 0.0.26 and checked with 0.0.28; another version may
   not compile it.
 - **This is not legal advice.** Laws change, and governments declare holidays at short notice. Dates in
   the future follow the rules known to version 0.111 of the original. Mistakes of the original are repeated here.
