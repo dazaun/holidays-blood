@@ -1,6 +1,7 @@
 # holidays
 
 [![HOL Blood scan](https://img.shields.io/endpoint?url=https%3A%2F%2Fhol.org%2Fapi%2Fregistry%2Fbadges%2Fblood%2Fawesome-holidays)](https://hol.org/registry/blood-lang/awesome-holidays/trust?utm_source=hol_marketplace&utm_medium=blood_badge&utm_campaign=blood&utm_content=awesome-holidays&utm_term=awesome_blood)
+[![BloodPkg](https://bloodpkg.org/badge/dazaun/holidays-blood.svg)](https://bloodpkg.org/pkg/dazaun/holidays-blood/)
 
 Public holidays of 36 countries and their subdivisions for [Blood](https://github.com/anomalyco/blood),
 calculated for any year. It is a port of the Python library
